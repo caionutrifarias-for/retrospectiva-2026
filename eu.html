@@ -110,6 +110,10 @@ body{display:grid;place-items:center;font-family:'Poppins',sans-serif;font-weigh
 .ld{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:12cqw;font-size:3.6cqw;color:var(--mut);z-index:30;background:#000;transition:opacity .5s}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
+.stb{pointer-events:auto;position:absolute;right:15.6cqw;top:3.6cqw;z-index:9;height:7.4cqw;padding:0 3.2cqw;border-radius:4cqw;border:1.5px solid var(--hl);background:rgba(14,14,14,.82);color:var(--hl);font-size:2cqw;cursor:pointer;display:none;align-items:center;letter-spacing:.12em}
+.stage.endmode .stb{display:flex}
+.stb:active{transform:scale(.96)}
+
 .qz{pointer-events:none}
 #sq.on{pointer-events:auto;cursor:default}
 #sq .title{font-size:7.4cqw;line-height:1.1}
@@ -191,6 +195,7 @@ body{display:grid;place-items:center;font-family:'Poppins',sans-serif;font-weigh
   <!-- Parte 5: final -->
   <section class="scr fin" id="s4">
     <img alt="Boas festas" id="natimg">
+    <button class="stb mono" id="stb"></button>
   </section>
 
   <div class="nav" id="nav" style="display:none"><button id="bp" aria-label="Voltar">‹</button><div class="hint mono" id="hint"></div><button id="bn" aria-label="Avançar">›</button></div>
@@ -496,6 +501,53 @@ function fadeIn(){au.volume=0;const t0=performance.now();(function f(n){const u=
 function startMusic(){if(started||!want)return;started=true;const p=au.play();if(p&&p.then)p.then(()=>{setSnd(true);fadeIn()}).catch(()=>{started=false})}
 sb.addEventListener('click',e=>{e.stopPropagation();if(au.paused){want=true;started=true;au.play().then(()=>{au.volume=.5;setSnd(true)}).catch(()=>{})}else{want=false;au.pause();setSnd(false)}});
 $('#st').addEventListener('click',startMusic);$('#bn').addEventListener('click',startMusic);addEventListener('keydown',startMusic);
+
+/* ---------- imagem para Stories ---------- */
+const EN_=typeof LANG!=='undefined'&&LANG==='en';
+$('#stb').textContent=EN_?'↓ Download for Stories':'↓ Baixar para Stories';
+$('#stb').addEventListener('click',async e=>{
+  e.stopPropagation();const b=e.currentTarget,old=b.textContent;b.textContent='…';
+  try{
+    await Promise.all(['600 100px "Crimson Text"','300 40px Poppins','500 40px Poppins','400 24px "JetBrains Mono"'].map(f=>document.fonts.load(f)));
+    const W=1080,H=1920,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+    x.fillStyle='#0a0a0a';x.fillRect(0,0,W,H);
+    const g=x.createRadialGradient(540,760,40,540,760,620);g.addColorStop(0,'rgba(236,190,100,.20)');g.addColorStop(1,'rgba(236,190,100,0)');x.fillStyle=g;x.fillRect(0,0,W,H);
+    x.textBaseline='alphabetic';
+    x.fillStyle='#8f8b84';x.font='400 26px "JetBrains Mono"';x.letterSpacing='5px';x.textAlign='left';x.fillText('@CAIOCFARIAS.NUTRI',80,104);
+    x.letterSpacing='0px';x.textAlign='center';
+    const nm=D.apelido||'';
+    const l1a=EN_?(nm?nm+"'s 2026":'My 2026'):(nm?'O 2026 '+DE+' ':'O 2026');
+    x.font='600 104px "Crimson Text"';
+    const wa=x.measureText(l1a).width,wn=EN_?0:x.measureText(nm).width,tot=wa+wn;
+    x.textAlign='left';
+    if(EN_){x.fillStyle='#fbfbfb';x.fillText(l1a,(W-wa)/2,290)}
+    else{x.fillStyle='#fbfbfb';x.fillText(l1a,(W-tot)/2,290);x.fillStyle='#e2ba67';x.fillText(nm,(W-tot)/2+wa,290)}
+    x.textAlign='center';x.fillStyle='#fbfbfb';x.fillText(EN_?'on a plate':'em um prato',W/2,405);
+    /* prato */
+    const cx=540,cy=770,R=300;
+    x.beginPath();x.arc(cx,cy,R+26,0,7);x.fillStyle='#121212';x.fill();x.lineWidth=3;x.strokeStyle='#2a2a2a';x.stroke();
+    const rad=a=>a*Math.PI/180;
+    D.slices.forEach(s=>{
+      x.beginPath();x.moveTo(cx,cy);x.arc(cx,cy,R,rad(s.a0+.8),rad(s.a1-.8));x.closePath();x.fillStyle=s.cor;x.globalAlpha=.9;x.fill();x.globalAlpha=1;
+      if(s.sh>=.05){const m=rad(s.mid),px=cx+Math.cos(m)*R*.68,py=cy+Math.sin(m)*R*.68;x.fillStyle='#101010';x.font='500 36px Poppins';x.textAlign='center';x.fillText(Math.round(s.sh*100)+'%',px,py+13)}
+    });
+    /* legenda */
+    x.font='300 29px Poppins';x.textAlign='left';
+    const half=Math.ceil(D.slices.length/2),ly=1180;
+    D.slices.forEach((s,i)=>{const col=i<half?0:1,row=col?i-half:i,lx=col?540:100,yy=ly+row*50;x.fillStyle=s.cor;x.beginPath();x.arc(lx+11,yy-10,11,0,7);x.fill();x.fillStyle='#e6e3dd';x.fillText(s.nome,lx+36,yy)});
+    /* classe */
+    x.textAlign='center';x.fillStyle='#bdb9b1';x.font='300 44px Poppins';
+    x.fillText(EN_?'I was the':'Eu fui '+ART,W/2,1560);
+    let fs=132;x.font=`600 ${fs}px "Crimson Text"`;const cn=clNome+'.';
+    while(x.measureText(cn).width>900&&fs>70){fs-=4;x.font=`600 ${fs}px "Crimson Text"`}
+    x.fillStyle='#e2ba67';x.fillText(cn,W/2,1560+fs*.95);
+    if(typeof T!=='undefined'){x.fillStyle='#8f8b84';x.font='300 28px Poppins';x.fillText(EN_?'plate built by me':'prato montado por mim',W/2,1790)}
+    x.fillStyle='#8f8b84';x.font='400 24px "JetBrains Mono"';x.letterSpacing='4px';x.fillText(EN_?'MAKE YOURS WITH @CAIOCFARIAS.NUTRI':'FAÇA O SEU COM @CAIOCFARIAS.NUTRI',W/2,1850);
+    const blob=await new Promise(r=>c.toBlob(r,'image/png'));
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='meu-2026-em-um-prato.png';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+  }catch(err){console.error(err)}
+  b.textContent=old;
+});
 $('#natimg').src=D.nat;$('#snd').style.display='';$('#nav').style.display='';
 $('#ld').remove();
 render(0);
@@ -530,6 +582,7 @@ const QS=[
   v:{pt:['','Só em ocasião especial','Alguns fins de semana','Com frequência'],en:['','Only on special occasions','Some weekends','Quite often']},
   l:{pt:['','Um brinde discreto.','Teve brinde de fim de semana.','Brinde sempre presente.'],en:['','A discreet toast.','Weekend toasts happened.','Toasts were a regular guest.']},w:[0,6,14,28]}
 ];
+const AP={"4dad02a9": "Agata", "6586c7ea": "Dustin", "32686348": "Janaína", "a846cf6d": "Karen", "5d197d19": "Leon", "63bafdf0": "Matheus", "c79d431c": "Matheus", "08f7425b": "Nicácio", "c2e0ab7f": "George", "cb4914be": "Davi", "45c89aa6": "Sarto"};
 function buildD(ans,g,code){
   const sl=[];let fm=0,cm=0,pm=0,om=0,bw=0,ew=0;
   QS.forEach((q,i)=>{
@@ -545,7 +598,7 @@ function buildD(ans,g,code){
   else if(pm>=88)key='disciplina';else if(om>=92)key='organizacao';else if((bw>=8||ew>=20)&&pm>=70)key='social';else key='resiliente';
   const rk=sl.filter(s=>!s.tempero).map((s,i)=>({s,i})).sort((a,b)=>b.s.w-a.s.w||a.i-b.i).slice(0,3);
   const fortes=rk.map(r=>r.s.key==='forca'?(LANG==='en'?'Strength':'Força'):r.s.nome);
-  return {genero:g,slices:sl,peso:null,semanas:null,classe:{key,frase:T.cls[key],fortes},nat:'nat_'+code+'.jpg'};
+  return {genero:g,slices:sl,peso:null,semanas:null,classe:{key,frase:T.cls[key],fortes},nat:'nat_'+code+'.jpg',apelido:AP[code]||''};
 }
 /* ---- musica antes do main ---- */
 const au0=document.getElementById('au');
