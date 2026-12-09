@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Se seu 2026 fosse um prato</title>
+<meta name="claude:search" content="Retrospectiva de fim de ano interativa em formato vertical: a pessoa toca ou usa os botões para avançar, e cada passo joga uma fatia translúcida no prato, montando um gráfico de pizza com as qualidades do próprio ano. Depois mostra a evolução de peso, a melhor e a pior semana, uma classificação divertida e uma mensagem de boas festas. Visual escuro com detalhes dourados.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Crimson+Text:wght@600&family=Poppins:wght@300;500&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#000;--fg:#fff;--mut:#9a958d;--acc:#a89f91;--hl:#ecbe64;--line:#262626;--card:#0e0e0e;--cardline:#3c3a36;--coral:#e58068}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:#000;overflow:hidden}
+body{display:grid;place-items:center;font-family:'Poppins',sans-serif;font-weight:300;color:var(--fg)}
+.stage{position:relative;container-type:size;width:min(100vw,calc(100vh*9/16));height:min(100vh,calc(100vw*16/9));background:var(--bg);overflow:hidden;cursor:pointer;user-select:none;-webkit-user-select:none}
+.mono{font-family:'JetBrains Mono','DejaVu Sans Mono',monospace;text-transform:uppercase;letter-spacing:.2em}
+.serif{font-family:'Crimson Text',Georgia,serif;font-weight:600}
+.handle{position:absolute;left:7.4cqw;top:5.2cqw;font-size:2.3cqw;color:var(--mut);z-index:5;transition:opacity .5s}
+.bar{position:absolute;left:7.4cqw;right:7.4cqw;bottom:4cqw;height:2px;background:var(--line);z-index:5;transition:opacity .5s}
+.bar i{display:block;height:100%;width:0;background:var(--acc);transition:width .6s cubic-bezier(.2,.8,.2,1)}
+.scr{position:absolute;inset:0;opacity:0;pointer-events:none;transition:opacity .6s ease}
+.scr.on{opacity:1}
+.eyebrow{position:absolute;left:7.4cqw;top:14.6cqw;font-size:2.4cqw;color:var(--mut)}
+.title{position:absolute;left:7.4cqw;right:7.4cqw;top:19cqw;font-size:8.4cqw;line-height:1.08;min-height:9cqw}
+.caret{display:inline-block;width:.35cqw;height:.85em;background:var(--fg);margin-left:.6cqw;vertical-align:-.08em;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+/* navegação */
+.nav{position:absolute;left:7.4cqw;right:7.4cqw;bottom:8.6cqw;height:10cqw;display:flex;align-items:center;justify-content:space-between;z-index:6;transition:all .4s}
+.nav button{width:10cqw;height:10cqw;border-radius:50%;border:2px solid var(--cardline);background:var(--card);color:var(--hl);font-size:5.4cqw;line-height:1;cursor:pointer;display:grid;place-items:center;transition:opacity .3s,border-color .2s,transform .15s;font-family:'Poppins',sans-serif;padding-bottom:.6cqw}
+.nav button:hover{border-color:var(--hl)}
+.nav button:active{transform:scale(.92)}
+.nav button[disabled]{opacity:.18;pointer-events:none}
+.nav .hint{font-size:2.1cqw;color:var(--mut);animation:pulse 2.4s ease-in-out infinite;text-align:center}
+@keyframes pulse{50%{opacity:.4}}
+.stage.endmode .nav{left:1.6cqw;right:1.6cqw;bottom:2.6cqw;height:7cqw}
+.stage.endmode .nav button{width:7cqw;height:7cqw;font-size:3.8cqw;opacity:.55}
+.stage.endmode .nav .hint{display:none}
+.stage.endmode .handle,.stage.endmode .bar{opacity:0}
+/* prato */
+.plate{position:absolute;left:50%;top:37cqw;width:74cqw;height:74cqw;transform:translateX(-50%)}
+.plate svg{width:100%;height:100%;overflow:visible;display:block}
+.sl{transform-origin:200px 200px;transition:transform .8s cubic-bezier(.2,.8,.2,1),opacity .8s ease,fill-opacity .8s ease,filter .8s ease}
+.sl.dim{opacity:.13}
+.sl.big{filter:drop-shadow(0 0 14px var(--c));}
+#labels text{transition:opacity .6s,font-size .6s}
+.cap{position:absolute;left:7.4cqw;right:7.4cqw;top:114cqw;min-height:38cqw;border:2px solid var(--cardline);border-radius:5cqw;background:var(--card);padding:4cqw 5.2cqw;opacity:0;transform:translateY(3cqw);transition:opacity .45s ease,transform .45s ease}
+.cap.on{opacity:1;transform:none}
+.cap .k{display:flex;align-items:center;gap:2cqw;font-size:2.1cqw;color:var(--mut)}
+.cap .dot{width:2.6cqw;height:2.6cqw;border-radius:50%}
+.cap .v{margin-top:2cqw;font-size:6.2cqw;line-height:1.08;color:var(--hl)}
+.cap .l{margin-top:1.8cqw;font-size:3.1cqw;line-height:1.45;color:#d9d6d0}
+.tempero{margin-left:auto;font-size:1.9cqw;color:var(--coral);border:1px solid #5a3a33;padding:.5cqw 1.6cqw;border-radius:5cqw}
+/* balança */
+.wcard{position:absolute;left:7.4cqw;right:7.4cqw;top:36cqw;height:104cqw;border:2px solid var(--cardline);border-radius:5cqw;background:var(--card)}
+.wcard .lab{position:absolute;left:4.1cqw;top:4.1cqw;font-size:2.4cqw;color:var(--mut)}
+.wcard .big{position:absolute;left:4.1cqw;top:8cqw;font-size:13cqw;line-height:1;color:var(--hl)}
+.wcard .per{position:absolute;left:4.1cqw;top:23.5cqw;font-size:3cqw;color:var(--mut)}
+.wcard canvas{position:absolute;left:0;top:0;width:100%;height:100%}
+.sub{position:absolute;left:7.4cqw;right:7.4cqw;top:146cqw;font-size:3.4cqw;line-height:1.5;color:#d9d6d0}
+/* semanas */
+.calbox{position:absolute;inset:0;pointer-events:none}
+.calw{position:absolute;left:0;top:0;transform-origin:0 0;transition:transform 1.5s cubic-bezier(.6,.05,.2,1)}
+.row{position:absolute;left:0;opacity:0;transition:opacity .7s ease}
+.row.in{opacity:1}
+.zm .row:not(.tgt){opacity:0!important}
+.cell{position:absolute;border:1px solid #42403c;border-radius:20%;color:#6e6a63;font-size:.3em;transition:border-color .6s,background .6s,color .6s}
+.cell span{position:absolute;left:12%;top:6%;opacity:0;transition:opacity .8s;font-family:'Poppins';font-size:.33em}
+.zm .cell span{opacity:1}
+.row.best .cell{border-color:var(--hl);background:rgba(236,190,100,.10);color:var(--hl)}
+.row.worst .cell{border-color:var(--coral);background:rgba(229,128,104,.12);color:var(--coral)}
+.mo{position:absolute;transform:translate(-100%,-50%);color:var(--mut);font-size:.28em;white-space:nowrap}
+.comet{position:absolute;border-radius:50%;pointer-events:none;background:radial-gradient(circle,rgba(255,238,185,.95) 0%,rgba(236,190,100,.55) 25%,rgba(236,190,100,0) 70%)}
+.tdot{position:absolute;border-radius:50%;background:rgba(236,190,100,.8);pointer-events:none;transition:opacity .7s,transform .7s}
+.wk{position:absolute;left:7.4cqw;right:7.4cqw;top:74cqw;opacity:0;transition:opacity .6s,transform .6s;transform:translateY(2cqw)}
+.wk.on{opacity:1;transform:none}
+.wk .rg{font-size:2.6cqw}
+.wk .stats{display:flex;gap:3cqw;margin-top:4cqw}
+.wk .st{flex:1;min-width:0;opacity:0;transform:translateY(2.5cqw);transition:all .6s}
+.wk .st.on{opacity:1;transform:none}
+.wk .st b{display:block;font-size:12.5cqw;line-height:1;color:var(--hl);font-family:'Crimson Text',serif;font-weight:600;white-space:nowrap}
+.wk .st i{display:block;margin-top:2.2cqw;font-style:normal;font-size:3cqw;line-height:1.3;color:var(--mut)}
+.wk .fr{margin-top:9cqw;font-size:7cqw;opacity:0;transform:translateY(2.5cqw);transition:all .7s}
+.wk .fr.on{opacity:1;transform:none}
+.wk .hd{margin-top:4cqw;font-size:4.5cqw;line-height:1.35;opacity:0;transform:translateY(2.5cqw);transition:all .6s}
+.wk .hd.on{opacity:1;transform:none}
+.wk .bg{margin-top:4cqw;opacity:0;transform:translateY(2.5cqw);transition:all .6s;display:flex;align-items:baseline;gap:3cqw}
+.wk .bg.on{opacity:1;transform:none}
+.wk .bg b{font-size:15cqw;line-height:1;color:var(--coral);font-family:'Crimson Text',serif;font-weight:600}
+.wk .bg i{font-style:normal;font-size:3.2cqw;color:var(--mut)}
+/* classe */
+.cl-wrap{position:absolute;left:7.4cqw;right:7.4cqw;top:36cqw}
+.cl-pre{font-size:5.4cqw;color:var(--fg)}
+.cl-name{margin-top:2cqw;font-size:19cqw;line-height:1.02;color:var(--hl);min-height:19cqw}
+.cl-name.long{font-size:14.5cqw;min-height:30cqw}
+.cl-txt{margin-top:7cqw;font-size:3.8cqw;line-height:1.55;color:#e6e3dd;opacity:0;transform:translateY(3cqw);transition:all .7s ease}
+.chips{position:absolute;left:7.4cqw;right:7.4cqw;top:124cqw;opacity:0;transition:opacity .7s ease}
+.chips .t{font-size:2.2cqw;color:var(--mut);margin-bottom:2.6cqw}
+.chips .r{display:flex;gap:2.2cqw;flex-wrap:wrap}
+.chips .c{border:2px solid var(--cardline);background:var(--card);border-radius:6cqw;padding:2cqw 4cqw;font-size:3.3cqw}
+.chips .c b{color:var(--hl);font-weight:500}
+.show{opacity:1!important;transform:none!important}
+/* final */
+.fin{background:#000}
+.fin img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scale(1.04);transition:transform 9s ease-out}
+.fin.on img{transform:scale(1)}
+
+
+.snd{position:absolute;right:5.4cqw;top:3.6cqw;z-index:9;width:7.4cqw;height:7.4cqw;border-radius:50%;border:1.5px solid var(--cardline);background:rgba(14,14,14,.8);color:var(--hl);font-size:3.6cqw;cursor:pointer;display:grid;place-items:center;font-family:'Poppins',sans-serif;padding:0}
+.snd.off{color:var(--mut);opacity:.7}
+.ld{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:12cqw;font-size:3.6cqw;color:var(--mut);z-index:30;background:#000;transition:opacity .5s}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.qz{pointer-events:none}
+#sq.on{pointer-events:auto;cursor:default}
+#sq .title{font-size:7.4cqw;line-height:1.1}
+#sq .qp{position:absolute;left:7.4cqw;right:7.4cqw;top:44cqw;font-size:4cqw;line-height:1.6;color:#e6e3dd}
+#sq .qp p+p{margin-top:4.5cqw;color:var(--mut);font-size:3.5cqw}
+#sq .qo{position:absolute;left:7.4cqw;right:7.4cqw;top:52cqw}
+#sq .opt{display:block;width:100%;text-align:left;border:2px solid var(--cardline);background:var(--card);color:#fff;border-radius:5cqw;padding:4.2cqw 5cqw;margin-bottom:3cqw;font-family:'Poppins',sans-serif;font-weight:300;font-size:3.9cqw;line-height:1.3;cursor:pointer;transition:border-color .2s,background .2s,transform .15s}
+#sq .opt:hover{border-color:var(--hl)}
+#sq .opt:active{transform:scale(.98);background:#17140d}
+#sq .go{position:absolute;left:7.4cqw;right:7.4cqw;bottom:14cqw;border:2px solid var(--hl);background:transparent;color:var(--hl);border-radius:8cqw;padding:4.2cqw;font-family:'Poppins',sans-serif;font-weight:500;font-size:4cqw;cursor:pointer}
+#sq .go:hover{background:rgba(236,190,100,.1)}
+#sq .bk{position:absolute;left:7.4cqw;bottom:10.6cqw;background:none;border:none;color:var(--mut);font-size:2.4cqw;cursor:pointer;padding:2cqw 0}
+.disc{position:absolute;left:7.4cqw;right:7.4cqw;top:108.5cqw;font-size:2.6cqw;line-height:1.5;color:var(--mut);opacity:0;transition:opacity .7s}
+.disc.show{opacity:1}
+.cap .dsc{margin-top:2.2cqw;font-size:2.5cqw;line-height:1.4;color:var(--mut)}
+</style>
+</head>
+<body>
+<div class="stage" id="st">
+  <div class="ld" id="ld"></div>
+  <button class="snd off" id="snd" aria-label="Som" style="display:none">♪</button>
+  <audio id="au" src="music.mp3" loop preload="auto"></audio>
+  <div class="handle mono">@caiocfarias.nutri</div>
+  <div class="bar"><i id="pb"></i></div>
+
+  <!-- Parte 1: prato -->
+  <section class="scr on qz" id="sq">
+    <div class="eyebrow mono" id="qe"></div>
+    <h1 class="title serif" id="qt"></h1>
+    <div class="qp" id="qp"></div>
+    <div class="qo" id="qo"></div>
+    <button class="go" id="qg" style="display:none"></button>
+    <button class="bk mono" id="qb" style="display:none"></button>
+  </section>
+
+  <section class="scr" id="s1">
+    <div class="eyebrow mono" id="eb">SEU 2026 NO PRATO</div>
+    <h1 class="title serif" id="tt"></h1>
+    <div class="plate"><svg viewBox="0 0 400 400" id="svg">
+      <defs>
+        <radialGradient id="pg" cx="50%" cy="50%" r="50%"><stop offset="60%" stop-color="#121212"/><stop offset="100%" stop-color="#0a0a0a"/></radialGradient>
+        <radialGradient id="glow" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#ecbe64" stop-opacity=".22"/><stop offset="100%" stop-color="#ecbe64" stop-opacity="0"/></radialGradient>
+      </defs>
+      <circle cx="200" cy="200" r="215" fill="url(#glow)" id="halo" opacity=".5"/>
+      <circle cx="200" cy="200" r="195" fill="url(#pg)" stroke="#3c3a36" stroke-width="2"/>
+      <g id="slices"></g>
+      <g id="labels" font-family="JetBrains Mono,monospace" font-size="13" text-anchor="middle" fill="#fff"></g>
+      <circle cx="200" cy="200" r="30" fill="#0e0e0e" stroke="#3c3a36" stroke-width="1.5"/>
+      <text x="200" y="206" text-anchor="middle" font-family="Crimson Text,serif" font-weight="600" font-size="18" fill="#ecbe64">2026</text>
+    </svg></div>
+    <div class="cap" id="cap"></div>
+  </section>
+
+  <!-- Parte 2: balança -->
+  <section class="scr" id="s2">
+    <div class="eyebrow mono">SUA BALANÇA</div>
+    <h1 class="title serif">Um destaque à parte</h1>
+    <div class="wcard"><div class="lab mono">SEU PESO</div><div class="big serif" id="wbig"></div><div class="per" id="wper"></div><canvas id="cv"></canvas></div>
+    <div class="sub" id="wsub"></div>
+  </section>
+
+  <!-- Parte 3: semanas -->
+  <section class="scr" id="s5">
+    <div class="eyebrow mono">SEMANAS DO ANO</div>
+    <h1 class="title serif" id="wt"></h1>
+    <div class="calbox" id="calbox"></div>
+    <div class="wk" id="wk"></div>
+  </section>
+
+  <!-- Parte 4: classificação -->
+  <section class="scr" id="s3">
+    <div class="eyebrow mono" id="eb3"></div>
+    <div class="cl-wrap"><div class="cl-pre" id="cpre">Você foi o</div>
+    <div class="cl-name serif" id="cn"></div>
+    <div class="cl-txt" id="ct"></div></div>
+    <div class="disc" id="disc"></div><div class="chips" id="ch"><div class="t mono" id="chT"></div><div class="r" id="chr"></div></div>
+  </section>
+
+  <!-- Parte 5: final -->
+  <section class="scr fin" id="s4">
+    <img alt="Boas festas" id="natimg">
+  </section>
+
+  <div class="nav" id="nav" style="display:none"><button id="bp" aria-label="Voltar">‹</button><div class="hint mono" id="hint"></div><button id="bn" aria-label="Avançar">›</button></div>
+</div>
+
+<script>
+const $=s=>document.querySelector(s);
+const Q0=new URLSearchParams(location.hash.slice(1));
+const LANG=Q0.get('l')==='en'?'en':'pt';
+document.documentElement.lang=LANG==='en'?'en':'pt-BR';
+const TT={
+pt:{
+ CL:{hibrido:['Atleta híbrido','Atleta híbrida'],forca:['Mestre da força','Mestra da força'],endurance:['Mestre do endurance','Mestra do endurance'],disciplina:['Mestre da disciplina','Mestra da disciplina'],organizacao:['Mestre da organização','Mestra da organização'],resiliente:['Resiliente','Resiliente'],social:['Social','Social']},
+ title:'Se seu 2026 fosse um prato',
+ t1:'Se seu 2026 fosse um prato',t2:'Se seu 2026 fosse<br>um prato',eb0:'SEU 2026 NO PRATO',ebn:(n,N)=>`FATIA ${n} DE ${N}`,eb1:'PRATO MONTADO',eb3:'QUEM VOCÊ FOI EM 2026',
+ slice:(n,N)=>`fatia ${n} de ${N}`,seas:'tempero',ready:'prato montado',biggest:n=>`${n} foi o maior pedaço`,behind:(p,n)=>`${p}% do prato. Logo atrás vem ${n}.`,
+ hint0:'toque ou use as setas',hbig:'o maior pedaço',hwho:'quem você foi',was:a=>'Você foi '+a,strong:'qualidades mais fortes',
+ disc0:'Montado por você, com base no que você marcou. Não é análise de check-ins.',
+ disc1:'Montado por você, com base no que você marcou. Não são dados de check-in, porque não tivemos registros suficientes ao longo do ano.',
+ qe0:'RETROSPECTIVA 2026',
+ intro:['Não tivemos dados suficientes dos seus check-ins ao longo do ano para gerar a sua retrospectiva, infelizmente. Mas pra você não ficar de fora, vamos montar o seu prato agora.','Você marca como foi cada ponto do seu 2026 e, no final, aparece o seu prato montado. Não é análise de dados, é o retrato do ano do jeito que você enxerga.'],
+ start:'Começar',back:'‹ voltar',qn:(i,n)=>`PERGUNTA ${i} DE ${n}`,
+ cls:{
+  hibrido:'Pelo que você marcou, levantou peso e ainda encaixou o cardio durante o ano. Prato completo, com corpo e fôlego.',
+  forca:'Pelo que você marcou, a maior fatia do seu prato foi a academia. Constância de quem leva o treino a sério.',
+  endurance:'Pelo que você marcou, o cardio foi o seu ingrediente principal. Fôlego de sobra no prato.',
+  disciplina:'Você marcou que seguiu o plano quase sempre. Constância que dá para ver no prato.',
+  organizacao:'Pelo que você marcou, organização quase nunca faltou. Rotina no lugar, plano em dia.',
+  social:'Você marcou que teve brinde e refeição social no ano, e que o plano segurou. Vida real, prato firme.',
+  resiliente:'Você marcou altos e baixos ao longo do ano. Mas o prato foi sendo montado do mesmo jeito, semana após semana. Altos e baixos, nenhum abandono.'},
+ lv:['Ponto forte do seu prato.','Bem presente ao longo do ano.','Teve altos e baixos por aqui.','Espaço para crescer em 2027.']
+},
+en:{
+ CL:{hibrido:['Hybrid athlete','Hybrid athlete'],forca:['Strength master','Strength master'],endurance:['Endurance master','Endurance master'],disciplina:['Discipline master','Discipline master'],organizacao:['Organization master','Organization master'],resiliente:['Resilient','Resilient'],social:['Social','Social']},
+ title:'If your 2026 were a plate',
+ t1:'If your 2026 were a plate',t2:'If your 2026<br>were a plate',eb0:'YOUR 2026 ON A PLATE',ebn:(n,N)=>`SLICE ${n} OF ${N}`,eb1:'PLATE READY',eb3:'WHO YOU WERE IN 2026',
+ slice:(n,N)=>`slice ${n} of ${N}`,seas:'seasoning',ready:'plate ready',biggest:n=>`${n} was the biggest slice`,behind:(p,n)=>`${p}% of the plate. Right behind it comes ${n}.`,
+ hint0:'tap or use the arrow keys',hbig:'the biggest slice',hwho:'who you were',was:a=>'You were the',strong:'strongest qualities',
+ disc0:'Built by you, from what you picked. Not an analysis of check-ins.',
+ disc1:'Built by you, from what you picked. This is not check-in data, because we did not have enough records during the year.',
+ qe0:'YEAR IN REVIEW 2026',
+ intro:['We did not have enough data from your check-ins during the year to build your year in review, unfortunately. But so you do not miss out, let us build your plate now.','You pick how each part of your 2026 went and, at the end, your plate appears. It is not data analysis, it is a portrait of the year the way you see it.'],
+ start:'Start',back:'‹ back',qn:(i,n)=>`QUESTION ${i} OF ${n}`,
+ cls:{
+  hibrido:'From what you picked, you lifted weights and still made room for cardio. A complete plate, with strength and stamina.',
+  forca:'From what you picked, the biggest slice of your plate was the gym. Consistency from someone who takes training seriously.',
+  endurance:'From what you picked, cardio was your main ingredient. Plenty of stamina on the plate.',
+  disciplina:'You picked that you followed the plan almost always. Consistency you can see on the plate.',
+  organizacao:'From what you picked, organization rarely let you down. Routine in place, plan on track.',
+  social:'You picked that you had drinks and social meals, and the plan held. Real life, solid plate.',
+  resiliente:'You picked ups and downs along the year. But the plate was built the same way, week after week. Ups and downs, never giving up.'},
+ lv:['A strong point of your plate.','Well present through the year.','Had ups and downs here.','Room to grow in 2027.']
+}};
+const T=TT[LANG];
+document.title=T.title;
+
+async function main(D){
+const NS='http://www.w3.org/2000/svg';
+const MESA=['JAN','FEV','MAR','ABR','MAI','JUN','JUL','AGO','SET','OUT','NOV','DEZ'];
+const MESN=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+const fmt=v=>v.toFixed(1).replace('.',',');
+const N=D.slices.length;
+const FEM=D.genero==='F';
+const CL=T.CL;
+const clNome=D.classe.key&&CL[D.classe.key]?CL[D.classe.key][FEM?1:0]:D.classe.nome;
+const ART=FEM?'a':'o',DE=FEM?'da':'do';
+const hasPeso=!!(D.peso&&D.peso.length>1);
+const hasSem=!!(D.semanas&&D.semanas.melhor&&D.semanas.pior);
+const S={resumo:N+1,peso:N+2,melhor:N+3,pior:N+4,classe:N+5,fim:N+6};
+const TOTAL=S.fim;
+const valid=n=>n>=0&&n<=S.fim&&!(n===S.peso&&!hasPeso)&&!((n===S.melhor||n===S.pior)&&!hasSem);
+let step=0,busy=false,timers=[],raf=[];
+const later=(f,ms)=>{const t=setTimeout(f,ms);timers.push(t);return t};
+const clearT=()=>{timers.forEach(clearTimeout);timers=[];raf.forEach(r=>r.stop=true);raf=[]};
+
+/* ---------- fatias ---------- */
+const MINW=6,sum=D.slices.reduce((a,s)=>a+Math.max(s.w,MINW),0);
+let acc=-90;
+D.slices.forEach(s=>{const sh=Math.max(s.w,MINW)/sum;s.sh=sh;s.a0=acc;s.a1=acc+sh*360;acc=s.a1;s.mid=(s.a0+s.a1)/2});
+const bigIdx=(()=>{let b=-1;D.slices.forEach((s,i)=>{if(!s.tempero&&(b<0||s.sh>D.slices[b].sh))b=i});return b})();
+const PEL=[],LEL=[];
+const pol=(a,r)=>[200+r*Math.cos(a*Math.PI/180),200+r*Math.sin(a*Math.PI/180)];
+function path(s,R=184){const gap=1.6;const[a,b]=[s.a0+gap/2,s.a1-gap/2];const p0=pol(a,R),p1=pol(b,R);const lg=(b-a)>180?1:0;return`M200 200L${p0[0]} ${p0[1]}A${R} ${R} 0 ${lg} 1 ${p1[0]} ${p1[1]}Z`}
+function mk(n,at){const e=document.createElementNS(NS,n);for(const k in at)e.setAttribute(k,at[k]);return e}
+function addSlice(i,animate){
+  const s=D.slices[i];
+  const p=mk('path',{d:path(s),fill:s.cor,'fill-opacity':.5,stroke:s.cor,'stroke-opacity':.95,'stroke-width':1.8,'stroke-linejoin':'round',class:'sl'});
+  p.style.setProperty('--c',s.cor);
+  $('#slices').appendChild(p);PEL[i]=p;
+  const L=mk('text',{});const pc=pol(s.mid,s.sh>.1?112:140);L.setAttribute('x',pc[0]);L.setAttribute('y',pc[1]+4.5);L.textContent=s.sh<.04?'':Math.round(s.sh*100)+'%';
+  L.style.opacity=animate?0:1;$('#labels').appendChild(L);LEL[i]=L;
+  if(animate&&p.animate){
+    const dx=Math.cos(s.mid*Math.PI/180)*300,dy=Math.sin(s.mid*Math.PI/180)*300-120;
+    const an=p.animate([{transform:`translate(${dx}px,${dy}px) rotate(${(i%2?1:-1)*24}deg) scale(.5)`,opacity:0},{transform:`translate(${-dx*.012}px,${-dy*.012}px) rotate(0deg) scale(1.06)`,opacity:1,offset:.72},{transform:'none',opacity:1}],{duration:820,easing:'cubic-bezier(.22,.8,.3,1)'});
+    an.onfinish=()=>an.cancel();
+    later(()=>{L.style.opacity=1;pulseHalo()},640);
+  }
+}
+function pulseHalo(){const h=$('#halo');h.style.transition='opacity .2s';h.setAttribute('opacity',.95);later(()=>{h.style.transition='opacity 1s';h.setAttribute('opacity',.5)},120)}
+function showCap(i){
+  const s=D.slices[i],c=$('#cap');c.classList.remove('on');
+  later(()=>{c.innerHTML=`<div class="k mono"><span class="dot" style="background:${s.cor}"></span>${T.slice(i+1,N)} · ${s.nome}${s.tempero?`<span class="tempero mono">${T.seas}</span>`:''}</div><div class="v serif">${s.valor}</div><div class="l">${s.linha}</div>`;c.classList.add('on')},i?230:60);
+}
+function highlight(on){
+  PEL.forEach((p,j)=>{
+    if(!p)return;const s=D.slices[j];
+    if(on){
+      if(j===bigIdx){const dx=Math.cos(s.mid*Math.PI/180)*9,dy=Math.sin(s.mid*Math.PI/180)*9;p.style.transform=`translate(${dx}px,${dy}px) scale(1.04)`;p.setAttribute('fill-opacity',.88);p.classList.add('big');p.classList.remove('dim');LEL[j].setAttribute('font-size','19');LEL[j].style.fontWeight='700'}
+      else{p.classList.add('dim');p.classList.remove('big');LEL[j].style.opacity=.1}
+    }else{p.style.transform='';p.setAttribute('fill-opacity',.5);p.classList.remove('big','dim');LEL[j].setAttribute('font-size','13');LEL[j].style.fontWeight='';LEL[j].style.opacity=1}
+  });
+}
+function showResumo(){
+  const c=$('#cap');c.classList.remove('on');
+  const rank=[...D.slices].filter(s=>!s.tempero).sort((a,b)=>b.sh-a.sh);
+  later(()=>{c.innerHTML=`<div class="k mono"><span class="dot" style="background:${rank[0].cor}"></span>${T.ready}</div><div class="v serif">${T.biggest(rank[0].nome)}</div><div class="l">${T.behind(Math.round(rank[0].sh*100),rank[1].nome.toLowerCase())}</div><div class="dsc">${T.disc0}</div>`;c.classList.add('on')},300);
+}
+function typeInto(el,text,speed=55,done){
+  el.innerHTML='<span class="t"></span><span class="caret"></span>';const t=el.firstChild;let i=0;
+  (function go(){if(i<=text.length){t.textContent=text.slice(0,i++);later(go,speed)}else if(done)done()})();
+}
+
+/* ---------- balança ---------- */
+function drawPeso(){
+  const cv=$('#cv'),r=cv.getBoundingClientRect(),dpr=Math.min(2,window.devicePixelRatio||1);
+  cv.width=r.width*dpr;cv.height=r.height*dpr;const x=cv.getContext('2d');x.scale(dpr,dpr);const W=r.width,H=r.height;
+  const ws=D.peso,d0=new Date(ws[0][0]),d1=new Date(ws[ws.length-1][0]);
+  const k0=ws[0][1],k1=ws[ws.length-1][1],dl=k0-k1,sg=dl>0?'−':'+';
+  const m0=d0.getMonth(),m1=d1.getMonth();
+  $('#wper').textContent=m0!==m1?`de ${MESN[m0]} a ${MESN[m1]}`:`em ${MESN[m0]}`;
+  const gx0=W*.157,gx1=W*.82,gy0=H*.33,gy1=H*.88;
+  const span=Math.max(1,(d1-d0)/864e5),vs=ws.map(w=>w[1]);let lo=Math.min(...vs),hi=Math.max(...vs);const pad=Math.max(.4,(hi-lo)*.15);lo-=pad;hi+=pad;
+  const pts=ws.map(w=>[gx0+(gx1-gx0)*((new Date(w[0])-d0)/864e5)/span,gy1-(gy1-gy0)*(w[1]-lo)/(hi-lo)]);
+  const segs=[];let tot=0;for(let i=1;i<pts.length;i++){const l=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);segs.push(l);tot+=l}
+  const HL='236,190,100',t0=performance.now(),dur=3800,ease=u=>1-Math.pow(1-u,3);
+  function at(dist){let a=0;for(let i=0;i<segs.length;i++){if(dist<=a+segs[i]||i===segs.length-1){const u=Math.min(1,Math.max(0,(dist-a)/segs[i]));return[pts[i][0]+(pts[i+1][0]-pts[i][0])*u,pts[i][1]+(pts[i+1][1]-pts[i][1])*u]}a+=segs[i]}}
+  const me={stop:false};raf.push(me);
+  function frame(now){
+    if(me.stop)return;
+    const u=ease(Math.min(1,(now-t0-500)/dur)),dist=Math.max(0,u)*tot;
+    x.clearRect(0,0,W,H);
+    x.fillStyle='rgb(66,64,60)';for(let px=gx0;px<gx1+30;px+=W*.017){x.beginPath();x.arc(px,gy1+H*.04,1.5,0,7);x.fill()}
+    x.font=`${W*.022}px JetBrains Mono, monospace`;x.fillStyle='#9a958d';
+    x.fillText(MESA[m0],gx0-4,gy1+H*.085);const lb=MESA[m1];x.fillText(lb,gx1+W*.03-x.measureText(lb).width,gy1+H*.085);
+    let a2=0;
+    for(let i=0;i<segs.length;i++){const a=pts[i],b=pts[i+1],n=Math.max(1,Math.floor(segs[i]/(W*.0135)));
+      for(let j=0;j<=n;j++){const pos=a2+segs[i]*j/n;if(pos>dist)break;const px=a[0]+(b[0]-a[0])*j/n,py=a[1]+(b[1]-a[1])*j/n;x.fillStyle=`rgba(${HL},.8)`;x.beginPath();x.arc(px,py,W*.0027,0,7);x.fill()}a2+=segs[i]}
+    a2=0;pts.forEach((p,i)=>{if(i>0)a2+=segs[i-1];if(a2<=dist+.5&&u>0){const last=i===pts.length-1,rr=(last||i===0)?W*.011:W*.0065;x.fillStyle=i===0?'#fff':`rgb(${HL})`;x.beginPath();x.arc(p[0],p[1],rr,0,7);x.fill();
+      if(i===0){x.fillStyle='#fff';x.font=`500 ${W*.03}px Poppins, sans-serif`;x.fillText(fmt(vs[0]),p[0]-W*.01,p[1]-H*.045)}
+      if(last&&u>.97){x.fillStyle=`rgb(${HL})`;x.font=`500 ${W*.03}px Poppins, sans-serif`;const s_=fmt(vs[i]);x.fillText(s_,p[0]-x.measureText(s_).width+W*.012,p[1]-H*.05)}}});
+    if(u>0&&u<1){const h=at(dist);const g=x.createRadialGradient(h[0],h[1],0,h[0],h[1],W*.09);g.addColorStop(0,'rgba(255,238,185,.95)');g.addColorStop(.25,`rgba(${HL},.55)`);g.addColorStop(1,`rgba(${HL},0)`);x.fillStyle=g;x.beginPath();x.arc(h[0],h[1],W*.09,0,7);x.fill()}
+    const cur=dl*Math.max(0,u);$('#wbig').textContent=(dl>0?'−':'+')+fmt(Math.abs(cur))+' kg';
+    if(u<1)requestAnimationFrame(frame);else $('#wbig').textContent=sg+fmt(Math.abs(dl))+' kg';
+  }
+  requestAnimationFrame(frame);
+  $('#wsub').textContent=dl>0?`Foram ${fmt(dl)} kg a menos, de ${fmt(k0)} para ${fmt(k1)} kg.`:`De ${fmt(k0)} para ${fmt(k1)} kg ao longo do período.`;
+}
+
+/* ---------- semanas: calendário com câmera ---------- */
+const DAY=864e5;
+const U=s=>Date.UTC(+s.slice(0,4),+s.slice(5,7)-1,+s.slice(8,10));
+const monOf=endIso=>{const e=U(endIso)-3*DAY;const wd=(new Date(e).getUTCDay()+6)%7;return e-wd*DAY};
+const rngTxt=m=>{const a=new Date(m),b=new Date(m+6*DAY);const A=a.getUTCDate(),B=b.getUTCDate();return a.getUTCMonth()===b.getUTCMonth()?`${A} a ${B} de ${MESN[b.getUTCMonth()]}`:`${A} de ${MESN[a.getUTCMonth()].slice(0,3)} a ${B} de ${MESN[b.getUTCMonth()].slice(0,3)}`};
+let cal=null;
+function buildCal(){
+  const box=$('#calbox');box.innerHTML='';
+  const sem=D.semanas,bw=monOf(sem.melhor.fim),sw=monOf(sem.pior.fim),fi=U(sem.primeiro);
+  const mn=Math.min(fi,bw,sw),md=new Date(mn),first=Date.UTC(md.getUTCFullYear(),md.getUTCMonth(),1);
+  const wd=(new Date(first).getUTCDay()+6)%7,c0=first-wd*DAY,end=Date.UTC(2026,11,31);
+  const rows=Math.floor((end-c0)/DAY/7)+1;
+  const q=$('#st').clientWidth/100,cs=Math.min(6.2*q,100*q/rows);
+  const w=document.createElement('div');w.className='calw';w.style.width=7*cs+'px';w.style.fontSize=cs+'px';box.appendChild(w);
+  const R=[];
+  for(let r=0;r<rows;r++){
+    const row=document.createElement('div');row.className='row';row.style.top=r*cs+'px';row.style.height=cs+'px';row.style.width=7*cs+'px';
+    for(let c=0;c<7;c++){
+      const day=c0+(r*7+c)*DAY;if(day>end)continue;
+      const dt=new Date(day),m=cs*.07;
+      const cell=document.createElement('div');cell.className='cell';cell.style.cssText=`left:${c*cs+m}px;top:${m}px;width:${cs-2*m}px;height:${cs-2*m}px`;
+      cell.innerHTML=`<span>${dt.getUTCDate()}</span>`;row.appendChild(cell);
+      if(dt.getUTCDate()===1){const mo=document.createElement('div');mo.className='mo mono';mo.textContent=MESA[dt.getUTCMonth()];mo.style.cssText=`left:${-cs*.35}px;top:${cs*.5}px`;row.appendChild(mo)}
+    }
+    w.appendChild(row);R.push(row);
+  }
+  cal={w,R,q,cs,rows,rb:Math.round((bw-c0)/DAY/7),rs:Math.round((sw-c0)/DAY/7),bw,sw};
+  camera('over');
+  R.forEach((r,i)=>later(()=>r.classList.add('in'),i*22));
+}
+function camera(mode,row){
+  const {w,q,cs,rows}=cal;
+  if(mode==='over'){w.classList.remove('zm');cal.R.forEach(r=>r.classList.remove('tgt'));const top=34*q;w.style.transform=`translate(${(100*q-7*cs)/2}px,${top}px) scale(1)`;return}
+  const z=11.2*q/cs;cal.R[row].classList.add('tgt');w.classList.add('zm');
+  w.style.transform=`translate(${50*q-3.5*cs*z}px,${54*q-(row+.5)*cs*z}px) scale(${z})`;
+}
+function comet(row,dur,done){
+  const {w,q,cs}=cal,c=document.createElement('div');c.className='comet';const sz=cs*1.8;c.style.width=c.style.height=sz+'px';w.appendChild(c);
+  const x0=-cs*.8,y0=-cs*.4,x1=3.5*cs,y1=(row+.5)*cs,t0=performance.now(),me={stop:false};raf.push(me);let last=0;
+  const ez=u=>u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2;
+  (function f(now){
+    if(me.stop){c.remove();return}
+    const u=Math.min(1,(now-t0)/dur),e=ez(u);
+    const x=x0+(x1-x0)*e+Math.sin(e*Math.PI)*-cs*1.6,y=y0+(y1-y0)*e;
+    c.style.left=(x-sz/2)+'px';c.style.top=(y-sz/2)+'px';
+    if(now-last>32){last=now;const d=document.createElement('div');d.className='tdot';const s2=cs*.12;d.style.cssText=`left:${x-s2/2}px;top:${y-s2/2}px;width:${s2}px;height:${s2}px`;w.appendChild(d);requestAnimationFrame(()=>{d.style.opacity=0;d.style.transform='scale(.3)'});setTimeout(()=>d.remove(),800)}
+    if(u<1)requestAnimationFrame(f);else{c.remove();done&&done()}
+  })(t0);
+}
+function countTo(el,val,pre,suf,dur=1500){
+  const comma=val.includes(','),tgt=parseFloat(val.replace(',','.')),t0=performance.now(),me={stop:false};raf.push(me);
+  (function f(now){if(me.stop)return;const u=Math.min(1,(now-t0)/dur),e=1-Math.pow(1-u,3),v=tgt*e;el.textContent=pre+(comma?fmt(v):Math.round(v))+suf;if(u<1)requestAnimationFrame(f)})(t0);
+}
+function showBest(fresh){
+  const s=D.semanas.melhor,wk=$('#wk');wk.classList.remove('on');
+  typeInto($('#wt'),'Sua melhor semana',55);
+  later(()=>comet(cal.rb,1500,()=>{
+    cal.R[cal.rb].classList.add('best');
+    later(()=>{camera('zoom',cal.rb)},250);
+    later(()=>{
+      wk.innerHTML=`<div class="rg mono" style="color:var(--hl)">${rngTxt(cal.bw)}</div><div class="stats">${s.stats.map(x=>`<div class="st"><b></b><i>${x[3]}</i></div>`).join('')}</div><div class="fr serif">${s.frase}</div>`;
+      wk.classList.add('on');
+      [...wk.querySelectorAll('.st')].forEach((el,i)=>later(()=>{el.classList.add('on');countTo(el.querySelector('b'),s.stats[i][0],s.stats[i][1],s.stats[i][2])},300+i*450));
+      later(()=>wk.querySelector('.fr').classList.add('on'),2300);
+    },1500);
+  }),fresh?900:300);
+}
+function showPior(fromBest){
+  const s=D.semanas.pior,wk=$('#wk');wk.classList.remove('on');
+  const go=()=>{
+    typeInto($('#wt'),'Sua semana mais difícil',55);
+    later(()=>comet(cal.rs,1500,()=>{
+      cal.R[cal.rs].classList.add('worst');
+      later(()=>camera('zoom',cal.rs),250);
+      later(()=>{
+        wk.innerHTML=`<div class="rg mono" style="color:var(--coral)">${rngTxt(cal.sw)}</div><div class="hd">${s.titulo}</div><div class="bg"><b></b><i>${s.label}</i></div><div class="fr serif">${s.fecho}</div>`;
+        wk.classList.add('on');
+        later(()=>wk.querySelector('.hd').classList.add('on'),300);
+        later(()=>{wk.querySelector('.bg').classList.add('on');countTo(wk.querySelector('.bg b'),s.big,'',s.suf||'')},900);
+        later(()=>wk.querySelector('.fr').classList.add('on'),2000);
+      },1500);
+    }),300);
+  };
+  if(fromBest){camera('over');later(go,1300)}else go();
+}
+
+/* ---------- classe ---------- */
+function showClasse(){
+  $('#cn').innerHTML='';
+  $('#cpre').textContent=T.was(ART);$('#eb3').textContent=T.eb3;$('#chT').textContent=T.strong;$('#disc').textContent=T.disc1;$('#disc').classList.add('show');$('#cn').classList.toggle('long',clNome.length>12);typeInto($('#cn'),clNome+'.',90,()=>{$('#ct').textContent=D.classe.frase;$('#ct').classList.add('show');later(()=>{$('#chr').innerHTML=D.classe.fortes.map((f,i)=>`<div class="c"><b>${i+1}º</b> ${f}</div>`).join('');$('#ch').classList.add('show')},700)});
+}
+
+/* ---------- passos ---------- */
+function show(id){document.querySelectorAll('.scr').forEach(e=>e.classList.toggle('on',e.id===id));$('#st').classList.toggle('endmode',id==='s4')}
+function resetPlate(){$('#slices').innerHTML='';$('#labels').innerHTML='';PEL.length=0;LEL.length=0;$('#cap').classList.remove('on')}
+function setNav(n){
+  const bp=$('#bp'),bn=$('#bn'),h=$('#hint');
+  bp.disabled=n===0;
+  if(n===S.fim){bn.textContent='↻';bn.setAttribute('aria-label','Rever');h.textContent='';}
+  else{bn.textContent='›';bn.setAttribute('aria-label','Avançar');}
+  h.textContent=n===0?T.hint0:n<=N?T.slice(n,N):n===S.fim?'':'';
+}
+function render(n,fwd=true){
+  const prevStep=step;
+  clearT();step=n;$('#pb').style.width=Math.round(n/TOTAL*100)+'%';setNav(n);
+  if(n<=N){
+    show('s1');resetPlate();
+    for(let i=0;i<Math.max(0,n-1);i++)addSlice(i,false);
+    if(n===0){typeInto($('#tt'),T.t1,48);$('#eb').textContent=T.eb0}
+    else{$('#tt').innerHTML=T.t2;$('#eb').textContent=T.ebn(n,N);addSlice(n-1,fwd);showCap(n-1)}
+  }else if(n===S.resumo){
+    show('s1');
+    if(prevStep!==N){resetPlate();for(let i=0;i<N;i++)addSlice(i,false)}
+    $('#tt').innerHTML=T.t2;$('#eb').textContent=T.eb1;
+    later(()=>highlight(true),200);showResumo();
+    $('#hint').textContent=T.hbig;
+  }else if(n===S.peso){
+    show('s2');$('#wbig').textContent='';later(drawPeso,350);$('#hint').textContent='sua balança';
+  }else if(n===S.melhor){
+    show('s5');buildCal();$('#wk').classList.remove('on');$('#hint').textContent='melhor semana';showBest(true);
+  }else if(n===S.pior){
+    show('s5');$('#hint').textContent='semana mais difícil';
+    if(prevStep===S.melhor&&cal){showPior(true)}
+    else{buildCal();later(()=>{cal.R[cal.rb].classList.add('best')},50);showPior(false)}
+  }else if(n===S.classe){
+    show('s3');$('#ct').classList.remove('show');$('#ch').classList.remove('show');$('#disc').classList.remove('show');$('#hint').textContent=T.hwho;later(showClasse,500);
+  }else{show('s4')}
+}
+function go(dir){
+  if(busy)return;busy=true;setTimeout(()=>busy=false,380);
+  if(step>=S.fim&&dir>0){render(0);return}
+  let n=step+dir;while(n>=0&&n<=S.fim&&!valid(n))n+=dir;
+  if(n<0||n>S.fim)return;
+  render(n,dir>0);
+}
+$('#st').addEventListener('click',()=>go(1));
+$('#bn').addEventListener('click',e=>{e.stopPropagation();go(1)});
+$('#bp').addEventListener('click',e=>{e.stopPropagation();go(-1)});
+addEventListener('keydown',e=>{if(['ArrowRight',' ','Enter'].includes(e.key)){e.preventDefault();go(1)}else if(e.key==='ArrowLeft'){e.preventDefault();go(-1)}});
+
+/* musica */
+const au=$('#au'),sb=$('#snd');let want=true,started=!au.paused;
+function setSnd(on){sb.classList.toggle('off',!on);sb.textContent=on?'♪':'♪̸'}
+function fadeIn(){au.volume=0;const t0=performance.now();(function f(n){const u=Math.min(1,(n-t0)/2500);au.volume=.5*u;if(u<1)requestAnimationFrame(f)})(t0)}
+function startMusic(){if(started||!want)return;started=true;const p=au.play();if(p&&p.then)p.then(()=>{setSnd(true);fadeIn()}).catch(()=>{started=false})}
+sb.addEventListener('click',e=>{e.stopPropagation();if(au.paused){want=true;started=true;au.play().then(()=>{au.volume=.5;setSnd(true)}).catch(()=>{})}else{want=false;au.pause();setSnd(false)}});
+$('#st').addEventListener('click',startMusic);$('#bn').addEventListener('click',startMusic);addEventListener('keydown',startMusic);
+$('#natimg').src=D.nat;$('#snd').style.display='';$('#nav').style.display='';
+$('#ld').remove();
+render(0);
+}
+/* ---- perguntas ---- */
+const NAMES={pt:{plano:'Plano alimentar',org:'Organização',forca:'Levantou peso',cardio:'Cardio',hid:'Hidratação',sono:'Sono',intestino:'Intestino',exag:'Exageros e refeições puladas',biritas:'Biritas'},
+ en:{plano:'Meal plan',org:'Organization',forca:'Lifted weights',cardio:'Cardio',hid:'Hydration',sono:'Sleep',intestino:'Digestion',exag:'Slip-ups and skipped meals',biritas:'Drinks'}};
+const COR={plano:'#ECBE64',org:'#93B58F',forca:'#E9E3D6',cardio:'#7DB1D6',hid:'#5FB3A5',sono:'#A590C9',intestino:'#C9A27E',exag:'#E58068',biritas:'#C4627C'};
+const QS=[
+ {k:'plano',q:{pt:'Como foi a sua relação com o plano alimentar em 2026?',en:'How was your relationship with your meal plan in 2026?'},
+  o:{pt:['Segui quase sempre','Segui na maior parte do tempo','Foi meio a meio','Foi difícil manter'],en:['Followed it almost always','Followed it most of the time','About half and half','It was hard to keep up']},w:[92,75,50,28]},
+ {k:'org',q:{pt:'E a organização: comprar, preparar e levar a comida?',en:'And organization: shopping, prepping and packing food?'},
+  o:{pt:['Quase sempre em dia','Na maior parte das semanas','Dependia da semana','Faltou organização'],en:['Almost always on top of it','Most weeks','Depended on the week','I lacked organization']},w:[95,75,50,28]},
+ {k:'forca',q:{pt:'Quantos treinos de força por semana, em média?',en:'How many strength sessions per week, on average?'},
+  o:{pt:['5 ou mais','3 a 4','1 a 2','Quase nenhum'],en:['5 or more','3 to 4','1 to 2','Almost none']},
+  v:{pt:['5 ou mais treinos de força por semana','3 a 4 treinos de força por semana','1 a 2 treinos de força por semana','Quase nenhum treino de força'],en:['5 or more strength sessions a week','3 to 4 strength sessions a week','1 to 2 strength sessions a week','Almost no strength sessions']},m:[5,3.5,1.5,.4]},
+ {k:'cardio',q:{pt:'E o cardio, quantas vezes por semana?',en:'And cardio, how many times per week?'},
+  o:{pt:['5 ou mais','3 a 4','1 a 2','Quase nenhum'],en:['5 or more','3 to 4','1 to 2','Almost none']},
+  v:{pt:['5 ou mais aeróbicos por semana','3 a 4 aeróbicos por semana','1 a 2 aeróbicos por semana','Quase nenhum aeróbico'],en:['5 or more cardio sessions a week','3 to 4 cardio sessions a week','1 to 2 cardio sessions a week','Almost no cardio sessions']},m:[5,3.5,1.5,.4]},
+ {k:'hid',q:{pt:'Como foi a hidratação?',en:'How was your hydration?'},
+  o:{pt:['Sempre em dia','Na maior parte dos dias','Esqueci bastante','Foi o meu ponto fraco'],en:['Always on track','Most days','Forgot quite a lot','My weak spot']},w:[95,75,45,22]},
+ {k:'sono',q:{pt:'E o sono?',en:'And your sleep?'},
+  o:{pt:['Dormi bem quase sempre','Bom na maior parte das semanas','Oscilou bastante','Foi complicado'],en:['Slept well almost always','Good most weeks','Went up and down a lot','It was rough']},w:[92,75,50,28]},
+ {k:'intestino',q:{pt:'Como andou o intestino?',en:'How was your digestion?'},
+  o:{pt:['Funcionando bem quase sempre','Em dia na maior parte do tempo','Meio a meio','Foi complicado'],en:['Working well almost always','On track most of the time','Half and half','It was rough']},w:[95,75,50,28]},
+ {k:'exag',temp:1,q:{pt:'Os deslizes: exageros e refeições puladas.',en:'The slip-ups: overeating and skipped meals.'},
+  o:{pt:['Quase nenhum','De vez em quando','Bastante','Muitos'],en:['Almost none','Now and then','Quite a few','A lot']},
+  v:{pt:['Quase nenhum exagero','Só de vez em quando','Bastante exagero','Muito exagero'],en:['Almost no slip-ups','Only now and then','Quite a few slip-ups','A lot of slip-ups']},
+  l:{pt:['Tempero discreto.','Um toque de tempero.','Tempero bem presente.','Tempero em dose alta.'],en:['A discreet seasoning.','A touch of seasoning.','Seasoning well present.','Seasoning in a high dose.']},w:[4,15,30,50]},
+ {k:'biritas',temp:1,q:{pt:'E as biritas, tiveram vez no seu 2026?',en:'Did drinks have a place in your 2026?'},
+  o:{pt:['Não bebi','Só em ocasião especial','Alguns fins de semana','Com frequência'],en:['I did not drink','Only on special occasions','Some weekends','Quite often']},
+  v:{pt:['','Só em ocasião especial','Alguns fins de semana','Com frequência'],en:['','Only on special occasions','Some weekends','Quite often']},
+  l:{pt:['','Um brinde discreto.','Teve brinde de fim de semana.','Brinde sempre presente.'],en:['','A discreet toast.','Weekend toasts happened.','Toasts were a regular guest.']},w:[0,6,14,28]}
+];
+function buildD(ans,g,code){
+  const sl=[];let fm=0,cm=0,pm=0,om=0,bw=0,ew=0;
+  QS.forEach((q,i)=>{
+    const a=ans[i];let w=q.w?q.w[a]:Math.min(100,Math.round(q.m[a]/4*100));
+    if(q.k==='biritas'&&a===0)return;
+    const valor=(q.v?q.v[LANG][a]:q.o[LANG][a]);
+    const linha=q.l?q.l[LANG][a]:T.lv[a];
+    sl.push({key:q.k,nome:NAMES[LANG][q.k],w,valor,linha,cor:COR[q.k],tempero:!!q.temp,m:q.m?q.m[a]:undefined});
+    if(q.k==='forca')fm=q.m[a];if(q.k==='cardio')cm=q.m[a];if(q.k==='plano')pm=w;if(q.k==='org')om=w;if(q.k==='biritas')bw=w;if(q.k==='exag')ew=w;
+  });
+  let key;
+  if(fm>=3&&cm>=3)key='hibrido';else if(fm>=2.2&&fm>=cm+1.5)key='forca';else if(cm>=2.5&&cm>=fm+1.5)key='endurance';
+  else if(pm>=88)key='disciplina';else if(om>=92)key='organizacao';else if((bw>=8||ew>=20)&&pm>=70)key='social';else key='resiliente';
+  const rk=sl.filter(s=>!s.tempero).map((s,i)=>({s,i})).sort((a,b)=>b.s.w-a.s.w||a.i-b.i).slice(0,3);
+  const fortes=rk.map(r=>r.s.key==='forca'?(LANG==='en'?'Strength':'Força'):r.s.nome);
+  return {genero:g,slices:sl,peso:null,semanas:null,classe:{key,frase:T.cls[key],fortes},nat:'nat_'+code+'.jpg'};
+}
+/* ---- musica antes do main ---- */
+const au0=document.getElementById('au');
+function early(){
+  document.removeEventListener('click',early);document.removeEventListener('keydown',early);
+  if(!au0.paused)return;au0.volume=0;
+  au0.play().then(()=>{const s=document.getElementById('snd');s.classList.remove('off');const t0=performance.now();(function f(n){const u=Math.min(1,(n-t0)/2500);au0.volume=.5*u;if(u<1)requestAnimationFrame(f)})(t0)}).catch(()=>{});
+}
+document.addEventListener('click',early);document.addEventListener('keydown',early);
+/* ---- fluxo ---- */
+(function(){
+  const g=(Q0.get('g')||'m').toLowerCase()==='f'?'F':'M',code=(Q0.get('c')||'').replace(/[^a-z0-9]/gi,'');
+  document.getElementById('ld').style.display='none';
+  const sq=$('#sq'),qe=$('#qe'),qt=$('#qt'),qp=$('#qp'),qo=$('#qo'),qg=$('#qg'),qb=$('#qb'),pb=$('#pb');
+  const ans=[];let cur=-1;
+  function intro(){
+    cur=-1;pb.style.width='0%';qe.textContent=T.qe0;qt.textContent=T.t1;
+    qp.style.display='';qp.innerHTML=T.intro.map(p=>`<p>${p}</p>`).join('');qo.innerHTML='';
+    qg.style.display='';qg.textContent=T.start;qb.style.display='none';
+  }
+  function ask(i){
+    cur=i;qp.style.display='none';qg.style.display='none';qb.style.display='';qb.textContent=T.back;
+    qe.textContent=T.qn(i+1,QS.length);qt.textContent=QS[i].q[LANG];pb.style.width=Math.round(i/QS.length*100)+'%';
+    qo.innerHTML='';
+    QS[i].o[LANG].forEach((lab,a)=>{const b=document.createElement('button');b.className='opt';b.textContent=lab;b.addEventListener('click',()=>{ans[i]=a;if(i+1<QS.length)ask(i+1);else finish()});qo.appendChild(b)});
+  }
+  function finish(){
+    sq.classList.remove('on');setTimeout(()=>{sq.remove();main(buildD(ans,g,code))},350);
+  }
+  qg.addEventListener('click',()=>ask(0));
+  qb.addEventListener('click',()=>{if(cur<=0)intro();else ask(cur-1)});
+  intro();
+})();
+
+</script>
+</body>
+</html>
