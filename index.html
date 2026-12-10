@@ -92,6 +92,7 @@ body{display:grid;place-items:center;font-family:'Poppins',sans-serif;font-weigh
 .cl-pre{font-size:5.4cqw;color:var(--fg)}
 .cl-name{margin-top:2cqw;font-size:19cqw;line-height:1.02;color:var(--hl);min-height:19cqw}
 .cl-name.long{font-size:14.5cqw;min-height:30cqw}
+.cl-name.xl{font-size:11cqw;min-height:30cqw}
 .cl-txt{margin-top:7cqw;font-size:3.8cqw;line-height:1.55;color:#e6e3dd;opacity:0;transform:translateY(3cqw);transition:all .7s ease}
 .chips{position:absolute;left:7.4cqw;right:7.4cqw;top:124cqw;opacity:0;transition:opacity .7s ease}
 .chips .t{font-size:2.2cqw;color:var(--mut);margin-bottom:2.6cqw}
@@ -161,7 +162,7 @@ body{display:grid;place-items:center;font-family:'Poppins',sans-serif;font-weigh
   <!-- Parte 4: classificação -->
   <section class="scr" id="s3">
     <div class="eyebrow mono">QUEM VOCÊ FOI EM 2026</div>
-    <div class="cl-wrap"><div class="cl-pre" id="cpre">Você foi o</div>
+    <div class="cl-wrap"><div class="cl-pre" id="cpre">Você foi</div>
     <div class="cl-name serif" id="cn"></div>
     <div class="cl-txt" id="ct"></div></div>
     <div class="chips" id="ch"><div class="t mono">qualidades mais fortes</div><div class="r" id="chr"></div></div>
@@ -185,7 +186,7 @@ const MESN=['janeiro','fevereiro','março','abril','maio','junho','julho','agost
 const fmt=v=>v.toFixed(1).replace('.',',');
 const N=D.slices.length;
 const FEM=D.genero==='F';
-const CL={hibrido:['Atleta híbrido','Atleta híbrida'],forca:['Mestre da força','Mestra da força'],endurance:['Mestre do endurance','Mestra do endurance'],disciplina:['Mestre da disciplina','Mestra da disciplina'],organizacao:['Mestre da organização','Mestra da organização'],resiliente:['Resiliente','Resiliente'],social:['Social','Social']};
+const CL={hibrido:['o que treinou tudo','a que treinou tudo'],forca:['o que levantou peso','a que levantou peso'],endurance:['o que manteve o cardio em dia','a que manteve o cardio em dia'],disciplina:['o fiel ao plano','a fiel ao plano'],hidratacao:['o bem hidratado','a bem hidratada'],organizacao:['o mestre da organização','a mestra da organização'],intestino:['o que fez cocô bonito','a que fez cocô bonito'],sono:['o que dormiu bem','a que dormiu bem'],social:['o social','a social'],resiliente:['o resiliente','a resiliente']};
 const clNome=D.classe.key&&CL[D.classe.key]?CL[D.classe.key][FEM?1:0]:D.classe.nome;
 const ART=FEM?'a':'o',DE=FEM?'da':'do';
 const hasPeso=!!(D.peso&&D.peso.length>1);
@@ -369,7 +370,7 @@ function showPior(fromBest){
 /* ---------- classe ---------- */
 function showClasse(){
   $('#cn').innerHTML='';
-  $('#cpre').textContent='Você foi '+ART;$('#cn').classList.toggle('long',clNome.length>12);typeInto($('#cn'),clNome+'.',90,()=>{$('#ct').textContent=D.classe.frase;$('#ct').classList.add('show');later(()=>{$('#chr').innerHTML=D.classe.fortes.map((f,i)=>`<div class="c"><b>${i+1}º</b> ${f}</div>`).join('');$('#ch').classList.add('show')},700)});
+  $('#cpre').textContent='Você foi';$('#cn').classList.toggle('long',clNome.length>12&&clNome.length<=22);$('#cn').classList.toggle('xl',clNome.length>22);typeInto($('#cn'),clNome+'.',90,()=>{$('#ct').textContent=D.classe.frase;$('#ct').classList.add('show');later(()=>{$('#chr').innerHTML=D.classe.fortes.map((f,i)=>`<div class="c"><b>${i+1}º</b> ${f}</div>`).join('');$('#ch').classList.add('show')},700)});
 }
 
 /* ---------- passos ---------- */
@@ -463,9 +464,9 @@ $('#stb').addEventListener('click',async e=>{
     D.slices.forEach((s,i)=>{const col=i<half?0:1,row=col?i-half:i,lx=col?540:100,yy=ly+row*50;x.fillStyle=s.cor;x.beginPath();x.arc(lx+11,yy-10,11,0,7);x.fill();x.fillStyle='#e6e3dd';x.fillText(s.nome,lx+36,yy)});
     /* classe */
     x.textAlign='center';x.fillStyle='#bdb9b1';x.font='300 44px Poppins';
-    x.fillText(EN_?'I was the':'Eu fui '+ART,W/2,1560);
+    x.fillText(EN_?'I was':'Eu fui',W/2,1560);
     let fs=132;x.font=`600 ${fs}px "Crimson Text"`;const cn=clNome+'.';
-    while(x.measureText(cn).width>900&&fs>70){fs-=4;x.font=`600 ${fs}px "Crimson Text"`}
+    while(x.measureText(cn).width>900&&fs>48){fs-=4;x.font=`600 ${fs}px "Crimson Text"`}
     x.fillStyle='#e2ba67';x.fillText(cn,W/2,1560+fs*.95);
     if(typeof T!=='undefined'){x.fillStyle='#8f8b84';x.font='300 28px Poppins';x.fillText(EN_?'plate built by me':'prato montado por mim',W/2,1790)}
     x.fillStyle='#8f8b84';x.font='400 24px "JetBrains Mono"';x.letterSpacing='4px';x.fillText(EN_?'MAKE YOURS WITH @CAIOCFARIAS.NUTRI':'FAÇA O SEU COM @CAIOCFARIAS.NUTRI',W/2,1850);

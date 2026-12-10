@@ -92,6 +92,7 @@ body{display:grid;place-items:center;font-family:'Poppins',sans-serif;font-weigh
 .cl-pre{font-size:5.4cqw;color:var(--fg)}
 .cl-name{margin-top:2cqw;font-size:19cqw;line-height:1.02;color:var(--hl);min-height:19cqw}
 .cl-name.long{font-size:14.5cqw;min-height:30cqw}
+.cl-name.xl{font-size:11cqw;min-height:30cqw}
 .cl-txt{margin-top:7cqw;font-size:3.8cqw;line-height:1.55;color:#e6e3dd;opacity:0;transform:translateY(3cqw);transition:all .7s ease}
 .chips{position:absolute;left:7.4cqw;right:7.4cqw;top:124cqw;opacity:0;transition:opacity .7s ease}
 .chips .t{font-size:2.2cqw;color:var(--mut);margin-bottom:2.6cqw}
@@ -186,7 +187,7 @@ body{display:grid;place-items:center;font-family:'Poppins',sans-serif;font-weigh
   <!-- Parte 4: classificação -->
   <section class="scr" id="s3">
     <div class="eyebrow mono" id="eb3"></div>
-    <div class="cl-wrap"><div class="cl-pre" id="cpre">Você foi o</div>
+    <div class="cl-wrap"><div class="cl-pre" id="cpre">Você foi</div>
     <div class="cl-name serif" id="cn"></div>
     <div class="cl-txt" id="ct"></div></div>
     <div class="disc" id="disc"></div><div class="chips" id="ch"><div class="t mono" id="chT"></div><div class="r" id="chr"></div></div>
@@ -208,11 +209,11 @@ const LANG=Q0.get('l')==='en'?'en':'pt';
 document.documentElement.lang=LANG==='en'?'en':'pt-BR';
 const TT={
 pt:{
- CL:{hibrido:['Atleta híbrido','Atleta híbrida'],forca:['Mestre da força','Mestra da força'],endurance:['Mestre do endurance','Mestra do endurance'],disciplina:['Mestre da disciplina','Mestra da disciplina'],organizacao:['Mestre da organização','Mestra da organização'],resiliente:['Resiliente','Resiliente'],social:['Social','Social']},
+ CL:{hibrido:['o que treinou tudo','a que treinou tudo'],forca:['o que levantou peso','a que levantou peso'],endurance:['o que manteve o cardio em dia','a que manteve o cardio em dia'],disciplina:['o fiel ao plano','a fiel ao plano'],hidratacao:['o bem hidratado','a bem hidratada'],organizacao:['o mestre da organização','a mestra da organização'],intestino:['o que fez cocô bonito','a que fez cocô bonito'],sono:['o que dormiu bem','a que dormiu bem'],social:['o social','a social'],resiliente:['o resiliente','a resiliente']},
  title:'Se seu 2026 fosse um prato',
  t1:'Se seu 2026 fosse um prato',t2:'Se seu 2026 fosse<br>um prato',eb0:'SEU 2026 NO PRATO',ebn:(n,N)=>`FATIA ${n} DE ${N}`,eb1:'PRATO MONTADO',eb3:'QUEM VOCÊ FOI EM 2026',
  slice:(n,N)=>`fatia ${n} de ${N}`,seas:'tempero',ready:'prato montado',biggest:n=>`${n} foi o maior pedaço`,behind:(p,n)=>`${p}% do prato. Logo atrás vem ${n}.`,
- hint0:'toque ou use as setas',hbig:'o maior pedaço',hwho:'quem você foi',was:a=>'Você foi '+a,strong:'qualidades mais fortes',
+ hint0:'toque ou use as setas',hbig:'o maior pedaço',hwho:'quem você foi',was:a=>'Você foi',strong:'qualidades mais fortes',
  disc0:'Montado por você, com base no que você marcou. Não é análise de check-ins.',
  disc1:'Montado por você, com base no que você marcou. Não são dados de check-in, porque não tivemos registros suficientes ao longo do ano.',
  qe0:'RETROSPECTIVA 2026',
@@ -225,15 +226,18 @@ pt:{
   disciplina:'Você marcou que seguiu o plano quase sempre. Constância que dá para ver no prato.',
   organizacao:'Pelo que você marcou, organização quase nunca faltou. Rotina no lugar, plano em dia.',
   social:'Você marcou que teve brinde e refeição social no ano, e que o plano segurou. Vida real, prato firme.',
+  hidratacao:'Você marcou que a hidratação esteve sempre em dia. Prato bem regado.',
+  intestino:'Você marcou que a digestão funcionou bem quase sempre. Parece detalhe, mas é sinal de prato bem montado.',
+  sono:'Você marcou que dormiu bem quase sempre. Recuperação que aparece no prato.',
   resiliente:'Você marcou altos e baixos ao longo do ano. Mas o prato foi sendo montado do mesmo jeito, semana após semana. Altos e baixos, nenhum abandono.'},
  lv:['Ponto forte do seu prato.','Bem presente ao longo do ano.','Teve altos e baixos por aqui.','Espaço para crescer em 2027.']
 },
 en:{
- CL:{hibrido:['Hybrid athlete','Hybrid athlete'],forca:['Strength master','Strength master'],endurance:['Endurance master','Endurance master'],disciplina:['Discipline master','Discipline master'],organizacao:['Organization master','Organization master'],resiliente:['Resilient','Resilient'],social:['Social','Social']},
+ CL:{hibrido:['the one who trained everything','the one who trained everything'],forca:['the one who lifted weights','the one who lifted weights'],endurance:['the one who kept cardio up','the one who kept cardio up'],disciplina:['the one faithful to the plan','the one faithful to the plan'],hidratacao:['the well-hydrated one','the well-hydrated one'],organizacao:['the master of organization','the master of organization'],intestino:['the one with great digestion','the one with great digestion'],sono:['the one who slept well','the one who slept well'],social:['the social one','the social one'],resiliente:['the resilient one','the resilient one']},
  title:'If your 2026 were a plate',
  t1:'If your 2026 were a plate',t2:'If your 2026<br>were a plate',eb0:'YOUR 2026 ON A PLATE',ebn:(n,N)=>`SLICE ${n} OF ${N}`,eb1:'PLATE READY',eb3:'WHO YOU WERE IN 2026',
  slice:(n,N)=>`slice ${n} of ${N}`,seas:'seasoning',ready:'plate ready',biggest:n=>`${n} was the biggest slice`,behind:(p,n)=>`${p}% of the plate. Right behind it comes ${n}.`,
- hint0:'tap or use the arrow keys',hbig:'the biggest slice',hwho:'who you were',was:a=>'You were the',strong:'strongest qualities',
+ hint0:'tap or use the arrow keys',hbig:'the biggest slice',hwho:'who you were',was:a=>'You were',strong:'strongest qualities',
  disc0:'Built by you, from what you picked. Not an analysis of check-ins.',
  disc1:'Built by you, from what you picked. This is not check-in data, because we did not have enough records during the year.',
  qe0:'YEAR IN REVIEW 2026',
@@ -246,6 +250,9 @@ en:{
   disciplina:'You picked that you followed the plan almost always. Consistency you can see on the plate.',
   organizacao:'From what you picked, organization rarely let you down. Routine in place, plan on track.',
   social:'You picked that you had drinks and social meals, and the plan held. Real life, solid plate.',
+  hidratacao:'You picked hydration as always on track. A well-watered plate.',
+  intestino:'You picked digestion as working well almost always. Looks like a detail, but it is a sign of a well-built plate.',
+  sono:'You picked sleeping well almost always. Recovery that shows on the plate.',
   resiliente:'You picked ups and downs along the year. But the plate was built the same way, week after week. Ups and downs, never giving up.'},
  lv:['A strong point of your plate.','Well present through the year.','Had ups and downs here.','Room to grow in 2027.']
 }};
@@ -443,7 +450,7 @@ function showPior(fromBest){
 /* ---------- classe ---------- */
 function showClasse(){
   $('#cn').innerHTML='';
-  $('#cpre').textContent=T.was(ART);$('#eb3').textContent=T.eb3;$('#chT').textContent=T.strong;$('#disc').textContent=T.disc1;$('#disc').classList.add('show');$('#cn').classList.toggle('long',clNome.length>12);typeInto($('#cn'),clNome+'.',90,()=>{$('#ct').textContent=D.classe.frase;$('#ct').classList.add('show');later(()=>{$('#chr').innerHTML=D.classe.fortes.map((f,i)=>`<div class="c"><b>${i+1}º</b> ${f}</div>`).join('');$('#ch').classList.add('show')},700)});
+  $('#cpre').textContent=T.was(ART);$('#eb3').textContent=T.eb3;$('#chT').textContent=T.strong;$('#disc').textContent=T.disc1;$('#disc').classList.add('show');$('#cn').classList.toggle('long',clNome.length>12&&clNome.length<=22);$('#cn').classList.toggle('xl',clNome.length>22);typeInto($('#cn'),clNome+'.',90,()=>{$('#ct').textContent=D.classe.frase;$('#ct').classList.add('show');later(()=>{$('#chr').innerHTML=D.classe.fortes.map((f,i)=>`<div class="c"><b>${i+1}º</b> ${f}</div>`).join('');$('#ch').classList.add('show')},700)});
 }
 
 /* ---------- passos ---------- */
@@ -537,9 +544,9 @@ $('#stb').addEventListener('click',async e=>{
     D.slices.forEach((s,i)=>{const col=i<half?0:1,row=col?i-half:i,lx=col?540:100,yy=ly+row*50;x.fillStyle=s.cor;x.beginPath();x.arc(lx+11,yy-10,11,0,7);x.fill();x.fillStyle='#e6e3dd';x.fillText(s.nome,lx+36,yy)});
     /* classe */
     x.textAlign='center';x.fillStyle='#bdb9b1';x.font='300 44px Poppins';
-    x.fillText(EN_?'I was the':'Eu fui '+ART,W/2,1560);
+    x.fillText(EN_?'I was':'Eu fui',W/2,1560);
     let fs=132;x.font=`600 ${fs}px "Crimson Text"`;const cn=clNome+'.';
-    while(x.measureText(cn).width>900&&fs>70){fs-=4;x.font=`600 ${fs}px "Crimson Text"`}
+    while(x.measureText(cn).width>900&&fs>48){fs-=4;x.font=`600 ${fs}px "Crimson Text"`}
     x.fillStyle='#e2ba67';x.fillText(cn,W/2,1560+fs*.95);
     if(typeof T!=='undefined'){x.fillStyle='#8f8b84';x.font='300 28px Poppins';x.fillText(EN_?'plate built by me':'prato montado por mim',W/2,1790)}
     x.fillStyle='#8f8b84';x.font='400 24px "JetBrains Mono"';x.letterSpacing='4px';x.fillText(EN_?'MAKE YOURS WITH @CAIOCFARIAS.NUTRI':'FAÇA O SEU COM @CAIOCFARIAS.NUTRI',W/2,1850);
@@ -553,8 +560,8 @@ $('#ld').remove();
 render(0);
 }
 /* ---- perguntas ---- */
-const NAMES={pt:{plano:'Plano alimentar',org:'Organização',forca:'Levantou peso',cardio:'Cardio',hid:'Hidratação',sono:'Sono',intestino:'Digestão',exag:'Exageros e refeições puladas',biritas:'Biritas'},
- en:{plano:'Meal plan',org:'Organization',forca:'Lifted weights',cardio:'Cardio',hid:'Hydration',sono:'Sleep',intestino:'Digestion',exag:'Slip-ups and skipped meals',biritas:'Drinks'}};
+const NAMES={pt:{plano:'Plano alimentar',org:'Organização',forca:'Levantou peso',cardio:'Cardio',hid:'Hidratação',sono:'Sono',intestino:'Cuidou da digestão',exag:'Exageros e refeições puladas',biritas:'Biritas'},
+ en:{plano:'Meal plan',org:'Organization',forca:'Lifted weights',cardio:'Cardio',hid:'Hydration',sono:'Sleep',intestino:'Took care of digestion',exag:'Slip-ups and skipped meals',biritas:'Drinks'}};
 const COR={plano:'#ECBE64',org:'#93B58F',forca:'#E9E3D6',cardio:'#7DB1D6',hid:'#5FB3A5',sono:'#A590C9',intestino:'#C9A27E',exag:'#E58068',biritas:'#C4627C'};
 const QS=[
  {k:'plano',q:{pt:'Como foi a sua relação com o plano alimentar em 2026?',en:'How was your relationship with your meal plan in 2026?'},
@@ -584,18 +591,18 @@ const QS=[
 ];
 const AP={"4dad02a9": "Agata", "6586c7ea": "Dustin", "32686348": "Janaína", "a846cf6d": "Karen", "5d197d19": "Leon", "63bafdf0": "Matheus", "c79d431c": "Matheus", "08f7425b": "Nicácio", "c2e0ab7f": "George", "cb4914be": "Davi", "45c89aa6": "Sarto"};
 function buildD(ans,g,code){
-  const sl=[];let fm=0,cm=0,pm=0,om=0,bw=0,ew=0;
+  const sl=[];let fm=0,cm=0,pm=0,om=0,bw=0,ew=0,hw=0,sw=0,iw=0;
   QS.forEach((q,i)=>{
     const a=ans[i];let w=q.w?q.w[a]:Math.min(100,Math.round(q.m[a]/4*100));
     if(q.k==='biritas'&&a===0)return;
     const valor=(q.v?q.v[LANG][a]:q.o[LANG][a]);
     const linha=q.l?q.l[LANG][a]:T.lv[a];
     sl.push({key:q.k,nome:NAMES[LANG][q.k],w,valor,linha,cor:COR[q.k],tempero:!!q.temp,m:q.m?q.m[a]:undefined});
-    if(q.k==='forca')fm=q.m[a];if(q.k==='cardio')cm=q.m[a];if(q.k==='plano')pm=w;if(q.k==='org')om=w;if(q.k==='biritas')bw=w;if(q.k==='exag')ew=w;
+    if(q.k==='forca')fm=q.m[a];if(q.k==='cardio')cm=q.m[a];if(q.k==='plano')pm=w;if(q.k==='org')om=w;if(q.k==='hid')hw=w;if(q.k==='sono')sw=w;if(q.k==='intestino')iw=w;if(q.k==='biritas')bw=w;if(q.k==='exag')ew=w;
   });
   let key;
   if(fm>=3&&cm>=3)key='hibrido';else if(fm>=2.2&&fm>=cm+1.5)key='forca';else if(cm>=2.5&&cm>=fm+1.5)key='endurance';
-  else if(pm>=88)key='disciplina';else if(om>=92)key='organizacao';else if((bw>=8||ew>=20)&&pm>=70)key='social';else key='resiliente';
+  else if(pm>=88)key='disciplina';else if(pm>=70&&hw>=95)key='hidratacao';else if(om>=92)key='organizacao';else if(pm>=70&&iw>=95)key='intestino';else if(pm>=70&&sw>=92)key='sono';else if((bw>=8||ew>=20)&&pm>=70)key='social';else key='resiliente';
   const rk=sl.filter(s=>!s.tempero).map((s,i)=>({s,i})).sort((a,b)=>b.s.w-a.s.w||a.i-b.i).slice(0,3);
   const fortes=rk.map(r=>r.s.key==='forca'?(LANG==='en'?'Strength':'Força'):r.s.nome);
   return {genero:g,slices:sl,peso:null,semanas:null,classe:{key,frase:T.cls[key],fortes},nat:'nat_'+code+'.jpg',apelido:AP[code]||''};
