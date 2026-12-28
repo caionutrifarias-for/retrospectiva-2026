@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hábitos</title>
+<meta name="theme-color" content="#faf7f2">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Hábitos">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
+<style>
+:root{--bg:#faf7f2;--card:#fff;--ink:#2b2622;--mute:#7a7066;--line:#e8e1d7;--water:#2f7fb8;--waterbg:#e3f0f9;--coffee:#8a5a3b;--coffeebg:#f3e8df;--ok:#3f8f5f;--bad:#c0483c;--badbg:#fbe6e3}
+@media (prefers-color-scheme:dark){:root{--bg:#1b1815;--card:#26221e;--ink:#f1ece6;--mute:#a79d92;--line:#3a342e;--water:#5aa8e0;--waterbg:#1f3342;--coffee:#d19a70;--coffeebg:#3a2c22;--ok:#5fc08a;--bad:#ee7a6e;--badbg:#42241f}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;padding:max(16px,env(safe-area-inset-top)) 16px max(32px,env(safe-area-inset-bottom))}
+main{max-width:480px;margin:0 auto}
+h1{font-size:20px;margin:4px 0 2px}
+.sub{color:var(--mute);font-size:14px;margin:0 0 16px}
+section{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px}
+h2{font-size:16px;margin:0 0 10px;display:flex;justify-content:space-between;align-items:baseline}
+h2 small{font-weight:400;color:var(--mute);font-size:13px}
+button{font:inherit;color:inherit;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:10px 8px;cursor:pointer}
+button:active{transform:scale(.97)}
+.bar{height:14px;background:var(--waterbg);border-radius:8px;overflow:hidden;margin:6px 0 4px}
+.bar i{display:block;height:100%;background:var(--water);border-radius:8px;transition:width .3s}
+.big{font-size:28px;font-weight:700}
+.big span{font-size:15px;font-weight:400;color:var(--mute)}
+.sizes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0 8px}
+.sizes button{background:var(--waterbg);border-color:transparent;color:var(--ink)}
+.sizes b{display:block;font-size:15px}
+.sizes span{font-size:12px;color:var(--mute)}
+.link{border:none;background:none;color:var(--mute);font-size:13px;text-decoration:underline;padding:6px 2px}
+.tokens{display:flex;gap:10px;flex-wrap:wrap;margin:6px 0 12px}
+.tok{width:44px;height:44px;border-radius:50%;border:2px dashed var(--coffee);display:grid;place-items:center;font-size:20px;color:var(--coffee)}
+.tok.used{background:var(--coffee);border-style:solid;color:#fff}
+.tok.extra{background:var(--bad);border-color:var(--bad);color:#fff}
+.coffeebtn{width:100%;background:var(--coffeebg);border-color:transparent;font-weight:600}
+.msg{font-size:14px;margin:8px 0 0}
+.msg.bad{color:var(--bad)}.msg.ok{color:var(--ok)}.msg.mute{color:var(--mute)}
+.row{margin:12px 0}
+.row label{display:block;font-size:14px;margin-bottom:6px}
+.chips{display:flex;gap:6px}
+.chips button{flex:1;padding:8px 2px;font-size:13px}
+.chips button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.save{width:100%;margin-top:6px;font-weight:600}
+.save.done{color:var(--ok)}
+.week{display:grid;grid-template-columns:44px repeat(7,1fr);gap:6px 4px;align-items:center;text-align:center;font-size:12px;color:var(--mute)}
+.dot{width:22px;height:22px;border-radius:50%;margin:auto;background:var(--line)}
+.dot.ok{background:var(--ok)}.dot.bad{background:var(--bad);color:#fff;font-size:11px;font-weight:700;line-height:22px}.dot.part{background:var(--waterbg);border:2px solid var(--water)}
+table{width:100%;border-collapse:collapse;font-size:14px;margin-top:6px}
+th,td{padding:7px 4px;text-align:center;border-bottom:1px solid var(--line)}
+th:first-child,td:first-child{text-align:left}
+th{font-size:12px;font-weight:600;color:var(--mute)}
+td.worse{color:var(--bad);font-weight:700}
+details summary{cursor:pointer;font-weight:600}
+.set{display:grid;grid-template-columns:1fr 90px;gap:8px;align-items:center;margin-top:8px;font-size:14px}
+input[type=number]{width:100%;font:inherit;padding:8px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.actions button{font-size:13px;padding:8px 10px}
+.note{font-size:12px;color:var(--mute);margin:10px 0 0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.auth input[type=email],.auth input[type=text],.auth input[type=url]{width:100%;font:inherit;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);margin:4px 0 10px}
+.auth label{display:block;font-size:14px;margin-top:4px}
+.primary{width:100%;background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:600}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+#toast{position:fixed;left:50%;bottom:max(20px,env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--bad);color:#fff;padding:10px 14px;border-radius:12px;font-size:14px;max-width:90%;display:none;z-index:9}
+.sync{font-size:12px;color:var(--mute)}
+[hidden]{display:none!important}
+</style></head>
+<body>
+<main>
+<div class="top"><h1>Hábitos</h1><span class="sync" id="sync"></span></div>
+<p class="sub" id="today"></p>
+
+<!-- 1. Configurar o projeto Supabase (só na primeira vez em cada aparelho) -->
+<section id="setup" class="auth" hidden>
+<h2>Conectar ao Supabase</h2>
+<p class="note" style="margin-top:0">Cole a Project URL e a chave anon (ou publishable) do seu projeto. Ficam salvas só neste aparelho.</p>
+<label for="cfg-url">Project URL</label>
+<input type="url" id="cfg-url" placeholder="https://xxxx.supabase.co" autocomplete="off" autocapitalize="off" spellcheck="false">
+<label for="cfg-key">Chave anon / publishable</label>
+<input type="text" id="cfg-key" placeholder="eyJ... ou sb_publishable_..." autocomplete="off" autocapitalize="off" spellcheck="false">
+<button class="primary" id="cfg-save">Salvar</button>
+<p class="msg" id="cfg-msg"></p>
+</section>
+
+<!-- 2. Login por e-mail -->
+<section id="login" class="auth" hidden>
+<h2>Entrar</h2>
+<label for="email">Seu e-mail</label>
+<input type="email" id="email" inputmode="email" autocomplete="email" autocapitalize="off">
+<button class="primary" id="sendLink">Mandar link de acesso</button>
+<p class="msg" id="login-msg"></p>
+<div id="codeBox" hidden>
+<label for="code">Ou cole o código do e-mail</label>
+<input type="text" id="code" inputmode="numeric" autocomplete="one-time-code">
+<button id="verifyCode" style="width:100%">Entrar com o código</button>
+</div>
+<button class="link" id="resetCfg">Trocar projeto Supabase</button>
+</section>
+
+<!-- 3. O painel -->
+<div id="app" hidden>
+<section id="water"></section>
+<section id="coffee"></section>
+<section id="symptoms"></section>
+<section id="week"></section>
+<section id="insights"></section>
+<section>
+<details>
+<summary>Ajustes</summary>
+<div id="settings"></div>
+<div class="actions">
+<button id="exportBtn">Baixar backup</button>
+<button id="reloadBtn">Atualizar dados</button>
+<button id="logoutBtn">Sair</button>
+</div>
+<p class="note" id="who"></p>
+</details>
+</section>
+</div>
+</main>
+<div id="toast" role="alert"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(function(){
+// Opcional: cole aqui a URL e a chave anon/publishable para não precisar digitar no app.
+// NUNCA coloque a service_role / secret key aqui.
+var SUPABASE_URL='https://gdwwoevbzpsdvuqknkag.supabase.co';
+var SUPABASE_ANON_KEY='sb_publishable_w-bPBWE_meS1axQqdyv5wg_SpLPp8Xa';
+
+var CFG_KEY='habitos-supabase-cfg', HIST_DAYS=60;
+var pad=function(n){return String(n).padStart(2,'0')};
+var dk=function(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+var hhmm=function(t){var d=new Date(t);return pad(d.getHours())+':'+pad(d.getMinutes())};
+var $=function(id){return document.getElementById(id)};
+var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
+var SYMS=[['headache','Dor de cabeça'],['reflux','Refluxo'],['heartburn','Azia']];
+var LEVELS=['Nada','Leve','Médio','Forte'];
+var DEF_SIZES=[{id:'sip',label:'Gole',ml:80},{id:'cup',label:'Copo',ml:300},{id:'q',label:'¼ garrafa',ml:238},{id:'h',label:'½ garrafa',ml:475},{id:'f',label:'Garrafa',ml:950}];
+
+var sb=null, uid=null, S={settings:{goal:2300,limit:2,sizes:DEF_SIZES},days:{}};
+var tk=function(){return dk(new Date())};
+function day(k){if(!S.days[k])S.days[k]={water:[],coffee:[],sym:{},trained:false,well:null,symSaved:false,dirty:false};return S.days[k]}
+var T=function(){return day(tk())};
+var sum=function(d){return d.water.reduce(function(a,w){return a+w.ml},0)};
+
+var toastTimer;
+function toast(m){var t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(toastTimer);toastTimer=setTimeout(function(){t.style.display='none'},4000)}
+var pending=0;
+function busy(n){pending+=n;$('sync').textContent=pending>0?'salvando…':''}
+function show(which){['setup','login','app'].forEach(function(id){$(id).hidden=id!==which})}
+
+// ---------- Configuração ----------
+function getCfg(){
+ if(SUPABASE_URL&&SUPABASE_ANON_KEY)return{url:SUPABASE_URL,key:SUPABASE_ANON_KEY};
+ try{var c=JSON.parse(localStorage.getItem(CFG_KEY));if(c&&c.url&&c.key)return c}catch(e){}
+ return null;
+}
+function isSecretKey(k){
+ if(/^sb_secret_/.test(k))return true;
+ var p=k.split('.');
+ if(p.length===3){try{var j=JSON.parse(atob(p[1].replace(/-/g,'+').replace(/_/g,'/')));return j.role==='service_role'}catch(e){}}
+ return false;
+}
+$('cfg-save').onclick=function(){
+ var url=$('cfg-url').value.trim().replace(/\/+$/,''), key=$('cfg-key').value.trim(), m=$('cfg-msg');
+ if(!/^https:\/\/[^\s/]+$/.test(url)){m.className='msg bad';m.textContent='A URL deve ser algo como https://xxxx.supabase.co';return}
+ if(!key){m.className='msg bad';m.textContent='Cole a chave anon ou publishable.';return}
+ if(isSecretKey(key)){m.className='msg bad';m.textContent='Essa é a chave secreta (service_role). Use a anon ou a publishable.';$('cfg-key').value='';return}
+ localStorage.setItem(CFG_KEY,JSON.stringify({url:url,key:key}));
+ start();
+};
+$('resetCfg').onclick=function(){localStorage.removeItem(CFG_KEY);location.reload()};
+
+// ---------- Login ----------
+var redirectTo=function(){return location.origin+location.pathname};
+$('sendLink').onclick=async function(){
+ var email=$('email').value.trim(), m=$('login-msg');
+ if(!email){m.className='msg bad';m.textContent='Digite seu e-mail.';return}
+ this.disabled=true;
+ var r=await sb.auth.signInWithOtp({email:email,options:{emailRedirectTo:redirectTo()}});
+ this.disabled=false;
+ if(r.error){m.className='msg bad';m.textContent='Não consegui mandar: '+r.error.message;return}
+ localStorage.setItem('habitos-email',email);
+ m.className='msg ok';m.textContent='Pronto! Abra o link que chegou no seu e-mail neste mesmo aparelho.';
+ $('codeBox').hidden=false;
+};
+$('verifyCode').onclick=async function(){
+ var email=$('email').value.trim(), code=$('code').value.trim(), m=$('login-msg');
+ if(!email||!code){m.className='msg bad';m.textContent='Preencha e-mail e código.';return}
+ var r=await sb.auth.verifyOtp({email:email,token:code,type:'email'});
+ if(r.error){m.className='msg bad';m.textContent='Código não aceito: '+r.error.message}
+};
+$('logoutBtn').onclick=async function(){await sb.auth.signOut();uid=null;S.days={};show('login')};
+
+// ---------- Dados ----------
+async function loadAll(){
+ var since=new Date();since.setDate(since.getDate()-HIST_DAYS);var s=dk(since);
+ busy(1);
+ var res=await Promise.all([
+  sb.from('habit_settings').select('water_goal_ml,coffee_limit,sizes').maybeSingle(),
+  sb.from('water_logs').select('id,day,logged_at,ml,label').gte('day',s).order('logged_at'),
+  sb.from('coffee_logs').select('id,day,logged_at').gte('day',s).order('logged_at'),
+  sb.from('symptom_checkins').select('day,headache,reflux,heartburn,trained,workout_wellbeing').gte('day',s)
+ ]);
+ busy(-1);
+ for(var i=0;i<res.length;i++)if(res[i].error){toast('Erro ao carregar: '+res[i].error.message);return false}
+ var st=res[0].data;
+ if(st){S.settings={goal:st.water_goal_ml,limit:st.coffee_limit,sizes:Array.isArray(st.sizes)&&st.sizes.length?st.sizes:DEF_SIZES}}
+ else{S.settings={goal:2300,limit:2,sizes:DEF_SIZES};saveSettings()}
+ // guarda o check-in de hoje que ainda não foi salvo
+ var old=S.days[tk()], keep=old&&old.dirty?{sym:old.sym,trained:old.trained,well:old.well}:null;
+ S.days={};
+ res[1].data.forEach(function(r){day(r.day).water.push({id:r.id,t:Date.parse(r.logged_at),ml:r.ml,label:r.label})});
+ res[2].data.forEach(function(r){day(r.day).coffee.push({id:r.id,t:Date.parse(r.logged_at)})});
+ res[3].data.forEach(function(r){var d=day(r.day);d.sym={headache:r.headache,reflux:r.reflux,heartburn:r.heartburn};d.trained=r.trained;d.well=r.workout_wellbeing;d.symSaved=true});
+ if(keep){var t=T();t.sym=keep.sym;t.trained=keep.trained;t.well=keep.well;t.symSaved=false;t.dirty=true}
+ return true;
+}
+async function saveSettings(){
+ busy(1);
+ var r=await sb.from('habit_settings').upsert({user_id:uid,water_goal_ml:S.settings.goal,coffee_limit:S.settings.limit,sizes:S.settings.sizes,updated_at:new Date().toISOString()},{onConflict:'user_id'});
+ busy(-1);
+ if(r.error)toast('Não salvou os ajustes: '+r.error.message);
+}
+async function addLog(kind,extra){
+ var t=Date.now(), k=tk(), d=day(k), list=kind==='water'?d.water:d.coffee;
+ var item=Object.assign({t:t,tmp:true},extra); list.push(item); renderAll();
+ var row=Object.assign({user_id:uid,day:k,logged_at:new Date(t).toISOString()},kind==='water'?{ml:extra.ml,label:extra.label}:{});
+ busy(1);
+ var r=await sb.from(kind==='water'?'water_logs':'coffee_logs').insert(row).select('id').single();
+ busy(-1);
+ if(r.error){list.splice(list.indexOf(item),1);renderAll();toast('Não salvou: '+r.error.message);return}
+ item.id=r.data.id;item.tmp=false;
+}
+async function undoLog(kind){
+ var d=T(), list=kind==='water'?d.water:d.coffee, item=list[list.length-1];
+ if(!item)return;
+ if(item.tmp){toast('Ainda salvando o último registro, tente de novo.');return}
+ list.pop();renderAll();busy(1);
+ var r=await sb.from(kind==='water'?'water_logs':'coffee_logs').delete().eq('id',item.id);
+ busy(-1);
+ if(r.error){list.push(item);renderAll();toast('Não apagou: '+r.error.message)}
+}
+async function saveCheckin(){
+ var k=tk(), d=day(k);
+ SYMS.forEach(function(s){if(d.sym[s[0]]===undefined)d.sym[s[0]]=0});
+ busy(1);
+ var r=await sb.from('symptom_checkins').upsert({user_id:uid,day:k,headache:d.sym.headache,reflux:d.sym.reflux,heartburn:d.sym.heartburn,trained:d.trained,workout_wellbeing:d.trained?d.well:null,updated_at:new Date().toISOString()},{onConflict:'user_id,day'});
+ busy(-1);
+ if(r.error){toast('Não salvou o check-in: '+r.error.message);return}
+ d.symSaved=true;d.dirty=false;renderSym();renderInsights();
+}
+
+// ---------- Telas ----------
+function renderWater(){
+ var d=T(),tot=sum(d),g=S.settings.goal,pct=Math.min(100,Math.round(tot/g*100));
+ var btns=S.settings.sizes.map(function(s){return '<button data-w="'+esc(s.id)+'"><b>'+esc(s.label)+'</b><span>'+s.ml+' ml</span></button>'}).join('');
+ var left=Math.max(0,g-tot), last=d.water[d.water.length-1];
+ $('water').innerHTML='<h2>💧 Água <small>meta '+g+' ml</small></h2>'+
+ '<div class="big">'+tot+' <span>ml · '+pct+'%</span></div><div class="bar"><i style="width:'+pct+'%"></i></div>'+
+ '<div class="msg '+(left?'mute':'ok')+'">'+(left?'Faltam '+left+' ml':'Meta batida ✓')+'</div>'+
+ '<div class="sizes">'+btns+'</div>'+
+ '<button class="link" id="undoW"'+(last?'':' disabled')+'>Desfazer último'+(last?' ('+esc(last.label)+' às '+hhmm(last.t)+')':'')+'</button>';
+ document.querySelectorAll('[data-w]').forEach(function(b){b.onclick=function(){
+  var s=S.settings.sizes.filter(function(x){return x.id===b.dataset.w})[0];addLog('water',{ml:s.ml,label:s.label})}});
+ $('undoW').onclick=function(){undoLog('water')};
+}
+function renderCoffee(){
+ var d=T(),n=d.coffee.length,L=S.settings.limit,toks='';
+ for(var i=0;i<Math.max(L,n);i++){var c=i>=L?'extra':(i<n?'used':'');toks+='<div class="tok '+c+'">'+(i<n?'☕':'')+'</div>'}
+ var msg,cls;
+ if(n<L){msg='Ainda restam '+(L-n)+(L-n===1?' ficha':' fichas')+' hoje';cls='mute'}
+ else if(n===L){msg='Fichas acabaram. Próxima xícara estoura o dia.';cls='ok'}
+ else{msg='Passou '+(n-L)+' do limite hoje';cls='bad'}
+ var times=n?'Hoje: '+d.coffee.map(function(c){return hhmm(c.t)}).join(' · '):'';
+ $('coffee').innerHTML='<h2>☕ Café <small>limite '+L+' por dia</small></h2><div class="tokens">'+toks+'</div>'+
+ '<button class="coffeebtn" id="addC"'+(n>=L?' style="background:var(--badbg);color:var(--bad)"':'')+'>'+(n>=L?'Registrar xícara extra (+'+(n-L+1)+')':'Tomei uma xícara')+'</button>'+
+ '<div class="msg '+cls+'">'+msg+'</div>'+(times?'<div class="msg mute">'+times+'</div>':'')+
+ '<button class="link" id="undoC"'+(n?'':' disabled')+'>Desfazer última</button>';
+ $('addC').onclick=function(){addLog('coffee',{})};
+ $('undoC').onclick=function(){undoLog('coffee')};
+}
+function chips(opts,sel,attr){return '<div class="chips">'+opts.map(function(o,i){return '<button class="'+(sel===i?'on':'')+'" '+attr+'="'+i+'">'+o+'</button>'}).join('')+'</div>'}
+function edited(){var d=T();d.symSaved=false;d.dirty=true;renderSym()}
+function renderSym(){
+ var d=T(),h='<h2>🩺 Como você está hoje <small>check-in do fim do dia</small></h2>';
+ SYMS.forEach(function(s){var v=d.sym[s[0]];h+='<div class="row"><label>'+s[1]+'</label>'+chips(LEVELS,v===undefined?-1:v,'data-s="'+s[0]+'" data-v')+'</div>'});
+ h+='<div class="row"><label>Treinei hoje</label>'+chips(['Não','Sim'],d.trained?1:0,'data-tr')+'</div>';
+ if(d.trained)h+='<div class="row"><label>Bem-estar no treino (1 ruim, 5 ótimo)</label>'+chips(['1','2','3','4','5'],d.well==null?-1:d.well-1,'data-wb')+'</div>';
+ h+='<button class="save'+(d.symSaved?' done':'')+'" id="saveS">'+(d.symSaved?'Check-in salvo ✓ (toque para atualizar)':'Salvar check-in')+'</button>';
+ $('symptoms').innerHTML=h;
+ document.querySelectorAll('[data-s]').forEach(function(b){b.onclick=function(){T().sym[b.dataset.s]=+b.dataset.v;edited()}});
+ document.querySelectorAll('[data-tr]').forEach(function(b){b.onclick=function(){T().trained=b.dataset.tr==='1';if(!T().trained)T().well=null;edited()}});
+ document.querySelectorAll('[data-wb]').forEach(function(b){b.onclick=function(){T().well=+b.dataset.wb+1;edited()}});
+ $('saveS').onclick=saveCheckin;
+}
+function renderWeek(){
+ var h='<h2>📅 Últimos 7 dias</h2><div class="week"><div></div>',days=[];
+ for(var i=6;i>=0;i--){var dt=new Date();dt.setDate(dt.getDate()-i);days.push(dt);h+='<div>'+dt.toLocaleDateString('pt-BR',{weekday:'narrow'})+dt.getDate()+'</div>'}
+ h+='<div>💧</div>';
+ days.forEach(function(dt){var d=S.days[dk(dt)];var c='';if(d&&d.water.length){c=sum(d)>=S.settings.goal?'ok':'part'}h+='<div><div class="dot '+c+'"></div></div>'});
+ h+='<div>☕</div>';
+ days.forEach(function(dt){var d=S.days[dk(dt)];var c='',x='';if(d&&d.coffee.length){c=d.coffee.length<=S.settings.limit?'ok':'bad';if(c==='bad')x='+'+(d.coffee.length-S.settings.limit)}h+='<div><div class="dot '+c+'">'+x+'</div></div>'});
+ var ex=function(n){var t=0;for(var i=0;i<n;i++){var dt=new Date();dt.setDate(dt.getDate()-i);var d=S.days[dk(dt)];if(d)t+=Math.max(0,d.coffee.length-S.settings.limit)}return t};
+ h+='</div><p class="msg '+(ex(7)?'bad':'ok')+'" style="margin-top:12px">Xícaras extras: '+ex(7)+' nos últimos 7 dias · '+ex(30)+' nos últimos 30</p><p class="note">Água: verde = meta batida, contorno azul = registrou mas ficou abaixo. Café: verde = dentro do limite, vermelho = estourou. Dia sem café fica vazio.</p>';
+ $('week').innerHTML=h;
+}
+function avg(a){return a.length?a.reduce(function(x,y){return x+y},0)/a.length:null}
+function fmt(v){return v===null?'–':v.toFixed(1).replace('.',',')}
+function renderInsights(){
+ var L=S.settings.limit,rows=Object.keys(S.days).map(function(k){return S.days[k]}).filter(function(d){return d.symSaved});
+ var A=rows.filter(function(d){return d.coffee.length<=L}),B=rows.filter(function(d){return d.coffee.length>L});
+ var h='<h2>🔎 Padrões <small>café × sintomas, '+HIST_DAYS+' dias</small></h2>';
+ if(!A.length||!B.length){
+  h+='<p class="msg mute">Aparece aqui quando houver check-ins salvos em dias dentro do limite e em dias acima dele.</p>';
+ }else{
+  h+='<table><tr><th></th><th>Dentro<br>('+A.length+' dias)</th><th>Estourou<br>('+B.length+' dias)</th></tr>';
+  SYMS.forEach(function(s){
+   var a=avg(A.map(function(d){return d.sym[s[0]]||0})),b=avg(B.map(function(d){return d.sym[s[0]]||0}));
+   h+='<tr><td>'+s[1]+'</td><td>'+fmt(a)+'</td><td class="'+(b>a?'worse':'')+'">'+fmt(b)+'</td></tr>';
+  });
+  var wa=avg(A.filter(function(d){return d.trained&&d.well}).map(function(d){return d.well})),wb=avg(B.filter(function(d){return d.trained&&d.well}).map(function(d){return d.well}));
+  h+='<tr><td>Bem-estar no treino</td><td>'+fmt(wa)+'</td><td class="'+(wb!==null&&wa!==null&&wb<wa?'worse':'')+'">'+fmt(wb)+'</td></tr></table>';
+  h+='<p class="note">Sintomas: média de 0 (nada) a 3 (forte). Bem-estar: 1 a 5, só em dias de treino. Poucos dias não provam nada, mas dão uma pista.</p>';
+ }
+ $('insights').innerHTML=h;
+}
+function renderSettings(){
+ var h='<div class="set"><span>Meta de água (ml)</span><input type="number" inputmode="numeric" id="set-goal" value="'+S.settings.goal+'"></div>'+
+ '<div class="set"><span>Limite de café (xícaras)</span><input type="number" inputmode="numeric" id="set-limit" value="'+S.settings.limit+'"></div>';
+ S.settings.sizes.forEach(function(s){h+='<div class="set"><span>'+esc(s.label)+' (ml)</span><input type="number" inputmode="numeric" data-sz="'+esc(s.id)+'" value="'+s.ml+'"></div>'});
+ $('settings').innerHTML=h;
+ function upd(el,fn){el.onchange=function(){var v=parseInt(el.value,10);if(v>0){fn(v);saveSettings();renderAll()}}}
+ upd($('set-goal'),function(v){S.settings.goal=v});
+ upd($('set-limit'),function(v){S.settings.limit=v});
+ document.querySelectorAll('[data-sz]').forEach(function(el){upd(el,function(v){S.settings.sizes=S.settings.sizes.map(function(s){return s.id===el.dataset.sz?Object.assign({},s,{ml:v}):s})})});
+}
+$('exportBtn').onclick=function(){
+ var blob=new Blob([JSON.stringify(S,null,1)],{type:'application/json'}),a=document.createElement('a');
+ a.href=URL.createObjectURL(blob);a.download='habitos-backup-'+tk()+'.json';document.body.appendChild(a);a.click();a.remove();
+};
+$('reloadBtn').onclick=async function(){if(await loadAll())renderAll()};
+function renderAll(){
+ $('today').textContent=new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'});
+ renderWater();renderCoffee();renderSym();renderWeek();renderInsights();renderSettings();
+}
+
+// ---------- Início ----------
+async function onSession(session){
+ if(!session){uid=null;$('email').value=localStorage.getItem('habitos-email')||'';show('login');return}
+ if(uid===session.user.id)return;
+ uid=session.user.id;
+ $('who').textContent='Conectado como '+session.user.email;
+ show('app');renderAll();
+ if(await loadAll())renderAll();
+}
+async function start(){
+ var cfg=getCfg();
+ if(!cfg){show('setup');return}
+ if(!window.supabase){toast('Não carreguei a biblioteca do Supabase. Confira a internet.');return}
+ sb=window.supabase.createClient(cfg.url,cfg.key,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+ sb.auth.onAuthStateChange(function(ev,session){setTimeout(function(){onSession(session)},0)});
+ var r=await sb.auth.getSession();
+ if(location.hash.indexOf('error')>=0){$('login-msg').className='msg bad';$('login-msg').textContent='O link expirou ou já foi usado. Peça outro.';history.replaceState(null,'',redirectTo())}
+ onSession(r.data.session);
+}
+// ao voltar para o app (ou virar o dia), busca de novo para pegar o que veio de outro aparelho
+document.addEventListener('visibilitychange',async function(){if(!document.hidden&&uid&&await loadAll())renderAll()});
+start();
+})();
+</script>
+</body>
+</html>
